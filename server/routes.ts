@@ -51,13 +51,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (metrics.length === 0) {
         const defaultMetrics = [
           { name: "CPI (YoY)", value: "3.2%", change: "+0.1%", changeType: "negative", unit: "%", frequency: "monthly" },
+          { name: "PPI (YoY)", value: "2.4%", change: "-0.2%", changeType: "positive", unit: "%", frequency: "monthly" },
           { name: "Fed Funds Rate", value: "5.25%", change: "Unchanged", changeType: "neutral", unit: "%", frequency: "meeting" },
+          { name: "Fed Funds Futures", value: "4.85%", change: "-0.15%", changeType: "positive", unit: "%", frequency: "live" },
           { name: "10Y Treasury", value: "4.47%", change: "-0.03%", changeType: "positive", unit: "%", frequency: "live" },
+          { name: "2Y Treasury", value: "4.92%", change: "-0.05%", changeType: "positive", unit: "%", frequency: "live" },
+          { name: "30Y Treasury", value: "4.61%", change: "-0.02%", changeType: "positive", unit: "%", frequency: "live" },
+          { name: "10Y-2Y Spread", value: "-45 bps", change: "+2 bps", changeType: "positive", unit: "bps", frequency: "live" },
+          { name: "Int'l Bond Spreads", value: "+67 bps", change: "+3 bps", changeType: "negative", unit: "bps", frequency: "live" },
+          { name: "Global M2", value: "$87.2T", change: "+2.1%", changeType: "negative", unit: "$", frequency: "quarterly" },
           { name: "DXY Index", value: "103.45", change: "+0.12%", changeType: "negative", unit: "", frequency: "live" },
           { name: "VIX", value: "15.67", change: "-1.23%", changeType: "positive", unit: "", frequency: "live" },
           { name: "Gold Price", value: "$2,067", change: "+0.45%", changeType: "positive", unit: "$", frequency: "live" },
           { name: "Oil (WTI)", value: "$78.92", change: "-1.67%", changeType: "negative", unit: "$", frequency: "live" },
           { name: "Employment Rate", value: "3.7%", change: "-0.1%", changeType: "positive", unit: "%", frequency: "monthly" },
+          { name: "BTC Fear & Greed", value: "62", change: "+5", changeType: "negative", unit: "", frequency: "daily" },
         ];
         
         for (const metric of defaultMetrics) {
