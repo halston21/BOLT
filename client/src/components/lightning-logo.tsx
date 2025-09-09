@@ -1,5 +1,3 @@
-import lightningImage from "@assets/cf4d546ed8af404ced2db1b863823061_1757453212660.jpg";
-
 interface LightningLogoProps {
   className?: string;
   animate?: boolean;
@@ -11,11 +9,22 @@ export default function LightningLogo({ className = "w-8 h-8", animate = false }
       className={`${className} ${animate ? "lightning-pulse" : ""} flex items-center justify-center`}
       data-testid="lightning-logo"
     >
-      <img 
-        src={lightningImage} 
-        alt="BOLT Lightning" 
-        className="w-full h-full object-contain filter brightness-0 invert"
-      />
+      <svg 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        className="w-full h-full"
+        style={{
+          filter: 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.5))'
+        }}
+      >
+        <path 
+          d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" 
+          fill="white" 
+          stroke="white" 
+          strokeWidth="1"
+          className="lightning-bolt"
+        />
+      </svg>
     </div>
   );
 }
