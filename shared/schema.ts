@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, real, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, real, boolean, jsonb, unique } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -40,7 +40,7 @@ export const videos = pgTable("videos", {
 
 export const macroMetrics = pgTable("macro_metrics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
+  name: text("name").notNull().unique(),
   value: text("value").notNull(),
   change: text("change"),
   changeType: text("change_type"), // 'positive', 'negative', 'neutral'
@@ -66,7 +66,9 @@ export const correlations = pgTable("correlations", {
   correlation: real("correlation").notNull(),
   period: text("period").notNull(), // '30d', '90d', '1y'
   lastUpdated: timestamp("last_updated").defaultNow().notNull(),
-});
+}, (table) => ({
+  uniqueCorrelation: unique().on(table.asset1, table.asset2, table.period),
+}));
 
 // Insert schemas
 export const insertNewsletterSchema = createInsertSchema(newsletters).omit({

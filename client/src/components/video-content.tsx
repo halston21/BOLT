@@ -87,7 +87,7 @@ export default function VideoContent() {
                     {video.creator}
                   </p>
                   <div className="text-xs text-muted-foreground" data-testid="video-stats">
-                    {formatViews(video.views)} views • {getTimeAgo(video.createdAt)}
+                    {formatViews(video.views)} views • {getTimeAgo(video.createdAt.toString())}
                   </div>
                 </div>
               </div>
