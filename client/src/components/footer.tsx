@@ -68,22 +68,22 @@ export default function Footer() {
             <h4 className="font-semibold">Community</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <a href="#" className="hover:text-foreground transition-colors" data-testid="footer-link-discord">
+                <a href="https://discord.gg/bitcoin" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-discord">
                   Discord
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-foreground transition-colors" data-testid="footer-link-twitter">
+                <a href="https://twitter.com/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-twitter">
                   Twitter
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-foreground transition-colors" data-testid="footer-link-telegram">
+                <a href="https://t.me/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-telegram">
                   Telegram
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-foreground transition-colors" data-testid="footer-link-github">
+                <a href="https://github.com/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-github">
                   GitHub
                 </a>
               </li>
@@ -94,24 +94,27 @@ export default function Footer() {
             <h4 className="font-semibold">Resources</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <a href="#" className="hover:text-foreground transition-colors" data-testid="footer-link-api">
+                <button onClick={() => alert('API documentation coming soon!')} className="hover:text-foreground transition-colors text-left" data-testid="footer-link-api">
                   API Docs
-                </a>
+                </button>
               </li>
               <li>
-                <a href="#" className="hover:text-foreground transition-colors" data-testid="footer-link-privacy">
+                <button onClick={() => alert('Privacy policy coming soon!')} className="hover:text-foreground transition-colors text-left" data-testid="footer-link-privacy">
                   Privacy Policy
-                </a>
+                </button>
               </li>
               <li>
-                <a href="#" className="hover:text-foreground transition-colors" data-testid="footer-link-terms">
+                <button onClick={() => alert('Terms of service coming soon!')} className="hover:text-foreground transition-colors text-left" data-testid="footer-link-terms">
                   Terms of Service
-                </a>
+                </button>
               </li>
               <li>
-                <a href="#" className="hover:text-foreground transition-colors" data-testid="footer-link-support">
+                <button onClick={() => {
+                  const email = 'support@bolteconomic.com';
+                  window.location.href = `mailto:${email}?subject=BOLT Support Request`;
+                }} className="hover:text-foreground transition-colors text-left" data-testid="footer-link-support">
                   Support
-                </a>
+                </button>
               </li>
             </ul>
           </div>

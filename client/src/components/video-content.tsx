@@ -60,7 +60,16 @@ export default function VideoContent() {
             videos.map((video) => (
               <div 
                 key={video.id} 
-                className="bg-card rounded-lg overflow-hidden border border-border hover:border-muted transition-colors"
+                className="bg-card rounded-lg overflow-hidden border border-border hover:border-muted transition-colors cursor-pointer"
+                onClick={() => {
+                  if (video.videoUrl) {
+                    window.open(video.videoUrl, '_blank');
+                  } else {
+                    // Search for the video content
+                    const searchQuery = encodeURIComponent(`${video.title} ${video.creator}`);
+                    window.open(`https://www.youtube.com/results?search_query=${searchQuery}`, '_blank');
+                  }
+                }}
                 data-testid={`video-card-${video.id}`}
               >
                 <div className="aspect-[9/16] relative">
@@ -102,6 +111,10 @@ export default function VideoContent() {
         <div className="text-center mt-12">
           <Button 
             className="bg-primary text-primary-foreground hover:bg-primary/90"
+            onClick={() => {
+              // Scroll to top to refresh content or implement actual load more functionality
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             data-testid="load-more-videos"
           >
             Load More Content

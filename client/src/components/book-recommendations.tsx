@@ -91,6 +91,15 @@ export default function BookRecommendations() {
                     variant="ghost" 
                     size="sm"
                     className="text-primary hover:text-primary/80 p-0"
+                    onClick={() => {
+                      if (book.amazonUrl) {
+                        window.open(book.amazonUrl, '_blank');
+                      } else {
+                        // Search for the book on Amazon
+                        const searchQuery = encodeURIComponent(`${book.title} ${book.author}`);
+                        window.open(`https://www.amazon.com/s?k=${searchQuery}`, '_blank');
+                      }
+                    }}
                     data-testid="book-read-more"
                   >
                     Read More <ExternalLink className="w-3 h-3 ml-1" />
