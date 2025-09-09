@@ -10,19 +10,24 @@ export default function LightningLogo({ className = "w-8 h-8", animate = false }
       data-testid="lightning-logo"
     >
       <svg 
-        viewBox="0 0 24 24" 
+        viewBox="0 0 20 24" 
         fill="none" 
         className="w-full h-full"
         style={{
-          filter: 'drop-shadow(0 0 8px rgba(255, 255, 255, 0.5))'
+          filter: 'drop-shadow(0 0 10px rgba(255, 255, 255, 0.8))'
         }}
       >
         <path 
-          d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" 
+          d="M12 1L2 11h6l-1 12 11-14h-6l1-8z" 
           fill="white" 
-          stroke="white" 
-          strokeWidth="1"
+          stroke="rgba(255, 255, 255, 0.9)" 
+          strokeWidth="0.5"
           className="lightning-bolt"
+        />
+        <path 
+          d="M11 2L4 10h4l-1 8 7-9h-4l1-7z" 
+          fill="rgba(255, 255, 255, 0.2)" 
+          className="lightning-inner"
         />
       </svg>
     </div>
