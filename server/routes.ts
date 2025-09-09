@@ -1,0 +1,257 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertNewsletterSchema, insertBookSchema, insertVideoSchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Bitcoin data endpoint
+  app.get("/api/bitcoin", async (req, res) => {
+    try {
+      const data = await storage.getLatestBitcoinData();
+      if (!data) {
+        // Fetch from CoinGecko API
+        const response = await fetch(
+          `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true`
+        );
+        
+        if (!response.ok) {
+          throw new Error("Failed to fetch Bitcoin data");
+        }
+        
+        const apiData = await response.json();
+        const bitcoin = apiData.bitcoin;
+        
+        const bitcoinData = {
+          price: bitcoin.usd,
+          change24h: bitcoin.usd_24h_change || 0,
+          changePercent24h: bitcoin.usd_24h_change || 0,
+          marketCap: bitcoin.usd_market_cap || null,
+          volume24h: bitcoin.usd_24h_vol || null,
+        };
+        
+        const savedData = await storage.updateBitcoinData(bitcoinData);
+        res.json(savedData);
+      } else {
+        res.json(data);
+      }
+    } catch (error) {
+      console.error("Error fetching Bitcoin data:", error);
+      res.status(500).json({ message: "Failed to fetch Bitcoin data" });
+    }
+  });
+
+  // Macro metrics endpoint
+  app.get("/api/macro-metrics", async (req, res) => {
+    try {
+      const metrics = await storage.getAllMacroMetrics();
+      
+      // If no metrics exist, populate with initial data
+      if (metrics.length === 0) {
+        const defaultMetrics = [
+          { name: "CPI (YoY)", value: "3.2%", change: "+0.1%", changeType: "negative", unit: "%", frequency: "monthly" },
+          { name: "Fed Funds Rate", value: "5.25%", change: "Unchanged", changeType: "neutral", unit: "%", frequency: "meeting" },
+          { name: "10Y Treasury", value: "4.47%", change: "-0.03%", changeType: "positive", unit: "%", frequency: "live" },
+          { name: "DXY Index", value: "103.45", change: "+0.12%", changeType: "negative", unit: "", frequency: "live" },
+          { name: "VIX", value: "15.67", change: "-1.23%", changeType: "positive", unit: "", frequency: "live" },
+          { name: "Gold Price", value: "$2,067", change: "+0.45%", changeType: "positive", unit: "$", frequency: "live" },
+          { name: "Oil (WTI)", value: "$78.92", change: "-1.67%", changeType: "negative", unit: "$", frequency: "live" },
+          { name: "Employment Rate", value: "3.7%", change: "-0.1%", changeType: "positive", unit: "%", frequency: "monthly" },
+        ];
+        
+        for (const metric of defaultMetrics) {
+          await storage.updateMacroMetric(metric);
+        }
+        
+        const updatedMetrics = await storage.getAllMacroMetrics();
+        res.json(updatedMetrics);
+      } else {
+        res.json(metrics);
+      }
+    } catch (error) {
+      console.error("Error fetching macro metrics:", error);
+      res.status(500).json({ message: "Failed to fetch macro metrics" });
+    }
+  });
+
+  // Correlations endpoint
+  app.get("/api/correlations", async (req, res) => {
+    try {
+      const correlations = await storage.getAllCorrelations();
+      
+      // If no correlations exist, populate with initial data
+      if (correlations.length === 0) {
+        const defaultCorrelations = [
+          { asset1: "Bitcoin", asset2: "Gold", correlation: 0.23, period: "30d" },
+          { asset1: "Bitcoin", asset2: "DXY", correlation: -0.67, period: "30d" },
+          { asset1: "Bitcoin", asset2: "10Y Treasury", correlation: 0.12, period: "30d" },
+        ];
+        
+        for (const correlation of defaultCorrelations) {
+          await storage.updateCorrelation(correlation);
+        }
+        
+        const updatedCorrelations = await storage.getAllCorrelations();
+        res.json(updatedCorrelations);
+      } else {
+        res.json(correlations);
+      }
+    } catch (error) {
+      console.error("Error fetching correlations:", error);
+      res.status(500).json({ message: "Failed to fetch correlations" });
+    }
+  });
+
+  // Books endpoint
+  app.get("/api/books", async (req, res) => {
+    try {
+      const books = await storage.getAllBooks();
+      
+      // If no books exist, populate with initial data
+      if (books.length === 0) {
+        const defaultBooks = [
+          {
+            title: "The Bitcoin Standard",
+            author: "Saifedean Ammous",
+            description: "The decentralized alternative to central banking",
+            category: "Essential",
+            imageUrl: null,
+            amazonUrl: null,
+          },
+          {
+            title: "The Fiat Standard",
+            author: "Saifedean Ammous", 
+            description: "The debt slavery alternative to human civilization",
+            category: "Critical",
+            imageUrl: null,
+            amazonUrl: null,
+          },
+          {
+            title: "Layered Money",
+            author: "Nik Bhatia",
+            description: "From gold and dollars to Bitcoin and central bank digital currencies",
+            category: "Foundation",
+            imageUrl: null,
+            amazonUrl: null,
+          },
+          {
+            title: "Human Action",
+            author: "Ludwig von Mises",
+            description: "A treatise on economics",
+            category: "Advanced",
+            imageUrl: null,
+            amazonUrl: null,
+          },
+          {
+            title: "The Price of Tomorrow",
+            author: "Jeff Booth",
+            description: "Why deflation is the key to an abundant future",
+            category: "Future",
+            imageUrl: null,
+            amazonUrl: null,
+          },
+          {
+            title: "Broken Money",
+            author: "Lyn Alden",
+            description: "Why our financial system is failing us and how we can make it better",
+            category: "Current",
+            imageUrl: null,
+            amazonUrl: null,
+          },
+        ];
+        
+        for (const book of defaultBooks) {
+          await storage.createBook(book);
+        }
+        
+        const updatedBooks = await storage.getAllBooks();
+        res.json(updatedBooks);
+      } else {
+        res.json(books);
+      }
+    } catch (error) {
+      console.error("Error fetching books:", error);
+      res.status(500).json({ message: "Failed to fetch books" });
+    }
+  });
+
+  // Videos endpoint
+  app.get("/api/videos", async (req, res) => {
+    try {
+      const videos = await storage.getAllVideos();
+      
+      // If no videos exist, populate with initial data
+      if (videos.length === 0) {
+        const defaultVideos = [
+          {
+            title: "The Bitcoin Standard Explained",
+            creator: "@econexplainer",
+            thumbnailUrl: null,
+            videoUrl: null,
+          },
+          {
+            title: "Fed Policy & Bitcoin",
+            creator: "@macroanalyst",
+            thumbnailUrl: null,
+            videoUrl: null,
+          },
+          {
+            title: "Dollar Collapse Theory",
+            creator: "@dollardebate",
+            thumbnailUrl: null,
+            videoUrl: null,
+          },
+          {
+            title: "Inflation Reality Check",
+            creator: "@realinflation",
+            thumbnailUrl: null,
+            videoUrl: null,
+          },
+        ];
+        
+        for (const video of defaultVideos) {
+          await storage.createVideo(video);
+        }
+        
+        const updatedVideos = await storage.getAllVideos();
+        res.json(updatedVideos);
+      } else {
+        res.json(videos);
+      }
+    } catch (error) {
+      console.error("Error fetching videos:", error);
+      res.status(500).json({ message: "Failed to fetch videos" });
+    }
+  });
+
+  // Newsletter subscription
+  app.post("/api/newsletter", async (req, res) => {
+    try {
+      const validatedData = insertNewsletterSchema.parse(req.body);
+      const subscription = await storage.subscribeNewsletter(validatedData);
+      res.json({ message: "Successfully subscribed to BOLT newsletter", subscription });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid email format", errors: error.errors });
+      } else {
+        console.error("Error subscribing to newsletter:", error);
+        res.status(500).json({ message: "Failed to subscribe to newsletter" });
+      }
+    }
+  });
+
+  // Newsletter subscriber count
+  app.get("/api/newsletter/count", async (req, res) => {
+    try {
+      const count = await storage.getNewsletterCount();
+      res.json({ count });
+    } catch (error) {
+      console.error("Error getting newsletter count:", error);
+      res.status(500).json({ message: "Failed to get newsletter count" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

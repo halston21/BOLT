@@ -1,0 +1,118 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, timestamp, real, boolean, jsonb } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+});
+
+export const newsletters = pgTable("newsletters", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  subscribedAt: timestamp("subscribed_at").defaultNow().notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+});
+
+export const books = pgTable("books", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  author: text("author").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  imageUrl: text("image_url"),
+  amazonUrl: text("amazon_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const videos = pgTable("videos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  creator: text("creator").notNull(),
+  thumbnailUrl: text("thumbnail_url"),
+  videoUrl: text("video_url"),
+  views: integer("views").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const macroMetrics = pgTable("macro_metrics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  value: text("value").notNull(),
+  change: text("change"),
+  changeType: text("change_type"), // 'positive', 'negative', 'neutral'
+  unit: text("unit"),
+  frequency: text("frequency"), // 'live', 'daily', 'weekly', 'monthly'
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+});
+
+export const bitcoinData = pgTable("bitcoin_data", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  price: real("price").notNull(),
+  change24h: real("change_24h").notNull(),
+  changePercent24h: real("change_percent_24h").notNull(),
+  marketCap: real("market_cap"),
+  volume24h: real("volume_24h"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const correlations = pgTable("correlations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  asset1: text("asset_1").notNull(),
+  asset2: text("asset_2").notNull(),
+  correlation: real("correlation").notNull(),
+  period: text("period").notNull(), // '30d', '90d', '1y'
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+});
+
+// Insert schemas
+export const insertNewsletterSchema = createInsertSchema(newsletters).omit({
+  id: true,
+  subscribedAt: true,
+  isActive: true,
+});
+
+export const insertBookSchema = createInsertSchema(books).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertVideoSchema = createInsertSchema(videos).omit({
+  id: true,
+  views: true,
+  createdAt: true,
+});
+
+export const insertMacroMetricSchema = createInsertSchema(macroMetrics).omit({
+  id: true,
+  lastUpdated: true,
+});
+
+export const insertBitcoinDataSchema = createInsertSchema(bitcoinData).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertCorrelationSchema = createInsertSchema(correlations).omit({
+  id: true,
+  lastUpdated: true,
+});
+
+// Types
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertNewsletterSchema>;
+export type Newsletter = typeof newsletters.$inferSelect;
+export type InsertNewsletter = z.infer<typeof insertNewsletterSchema>;
+export type Book = typeof books.$inferSelect;
+export type InsertBook = z.infer<typeof insertBookSchema>;
+export type Video = typeof videos.$inferSelect;
+export type InsertVideo = z.infer<typeof insertVideoSchema>;
+export type MacroMetric = typeof macroMetrics.$inferSelect;
+export type InsertMacroMetric = z.infer<typeof insertMacroMetricSchema>;
+export type BitcoinData = typeof bitcoinData.$inferSelect;
+export type InsertBitcoinData = z.infer<typeof insertBitcoinDataSchema>;
+export type Correlation = typeof correlations.$inferSelect;
+export type InsertCorrelation = z.infer<typeof insertCorrelationSchema>;

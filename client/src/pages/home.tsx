@@ -1,0 +1,21 @@
+import Header from "@/components/header";
+import HeroSection from "@/components/hero-section";
+import MacroDashboard from "@/components/macro-dashboard";
+import VideoContent from "@/components/video-content";
+import BookRecommendations from "@/components/book-recommendations";
+import NewsletterSignup from "@/components/newsletter-signup";
+import Footer from "@/components/footer";
+
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Header />
+      <HeroSection />
+      <MacroDashboard />
+      <VideoContent />
+      <BookRecommendations />
+      <NewsletterSignup />
+      <Footer />
+    </div>
+  );
+}

@@ -1,0 +1,68 @@
+# BOLT - Bitcoin & Macro Intelligence Platform
+
+## Overview
+
+BOLT is a comprehensive web application focused on Bitcoin and macroeconomic intelligence. The platform provides real-time Bitcoin data, tracks macroeconomic indicators, curates educational content (books and videos), and offers newsletter subscription functionality. Built as a modern full-stack application with React frontend and Express backend, it serves as an economic intelligence hub for Bitcoin enthusiasts and macroeconomic researchers.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript using Vite as the build tool
+- **UI Components**: Comprehensive shadcn/ui component library with Radix UI primitives
+- **Styling**: Tailwind CSS with custom dark theme configuration and CSS variables
+- **State Management**: TanStack Query (React Query) for server state management
+- **Routing**: Wouter for lightweight client-side routing
+- **Form Handling**: React Hook Form with Zod validation via @hookform/resolvers
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **Database ORM**: Drizzle ORM with PostgreSQL dialect
+- **Database Provider**: Neon Database (serverless PostgreSQL)
+- **API Design**: RESTful endpoints with structured error handling
+- **Development Setup**: Hot reloading with Vite integration in development mode
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL via Neon Database serverless platform
+- **Schema Management**: Drizzle ORM with type-safe migrations
+- **Connection Pooling**: Neon serverless connection pooling with WebSocket support
+- **Data Models**: 
+  - Users (authentication)
+  - Newsletters (email subscriptions)
+  - Books (educational content curation)
+  - Videos (content recommendations)
+  - Macro Metrics (economic indicators)
+  - Bitcoin Data (price and market data)
+  - Correlations (market relationship data)
+
+### Authentication and Authorization
+- **Session Management**: Express sessions with PostgreSQL session store (connect-pg-simple)
+- **User Model**: Simple username/password authentication system
+- **Security**: Password hashing and session-based authentication
+
+## External Dependencies
+
+### Third-Party APIs
+- **CoinGecko API**: Real-time Bitcoin price data, market cap, volume, and 24h change
+- **External Data Sources**: Macro economic indicators (implementation allows for multiple data providers)
+
+### Development and Build Tools
+- **Replit Integration**: Custom Vite plugins for Replit environment (@replit/vite-plugin-runtime-error-modal, @replit/vite-plugin-cartographer)
+- **Database Migrations**: Drizzle Kit for schema management and migrations
+- **Type Safety**: Full TypeScript coverage across frontend, backend, and shared schemas
+
+### UI and Styling Libraries
+- **Component System**: Radix UI primitives for accessible components
+- **Icons**: Lucide React icon library
+- **Fonts**: Google Fonts integration (Architects Daughter, DM Sans, Fira Code, Geist Mono)
+- **Animations**: CSS transitions and Tailwind animation utilities
+
+### Utilities and Helpers
+- **Date Handling**: date-fns for date manipulation
+- **Class Management**: clsx and tailwind-merge via custom cn utility
+- **Form Validation**: Zod schema validation with Drizzle integration
+- **Query Management**: TanStack Query for caching and synchronization
