@@ -17,8 +17,8 @@ export default function Footer() {
               <LightningLogo className="w-6 h-6" />
               <span className="text-xl font-bold font-mono">BOLT</span>
             </div>
-            <p className="text-muted-foreground text-sm">
-              Economic intelligence for the Bitcoin generation
+          <p className="text-muted-foreground text-sm">
+              Economic intelligence for the Bitcoin movement
             </p>
           </div>
           

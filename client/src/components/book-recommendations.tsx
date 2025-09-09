@@ -29,7 +29,7 @@ export default function BookRecommendations() {
             Essential Reading
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto" data-testid="books-subtitle">
-            Curated books to understand Bitcoin as an economic movement
+            Essential reading to understand Bitcoin's role in the economic movement
           </p>
         </div>
 

@@ -1,4 +1,4 @@
-import lightningImage from "@assets/cf4d546ed8af404ced2db1b863823061_1757452230403.jpg";
+import lightningImage from "@assets/cf4d546ed8af404ced2db1b863823061_1757453212660.jpg";
 
 interface LightningLogoProps {
   className?: string;
