@@ -19,7 +19,7 @@ export default function Header() {
         <nav className="flex items-center justify-between">
           <div className="flex items-center space-x-2" data-testid="logo-section">
             <LightningLogo animate />
-            <span className="text-2xl font-bold font-mono">BOLT</span>
+            <span className="text-2xl font-mono bolt-text">BOLT</span>
           </div>
           
           <div className="hidden md:flex items-center space-x-8">

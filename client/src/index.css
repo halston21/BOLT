@@ -69,6 +69,11 @@
     animation: lightning-pulse 2s ease-in-out infinite;
   }
 
+  .bolt-text {
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+
   .data-update {
     animation: data-update 0.5s ease-in-out;
   }

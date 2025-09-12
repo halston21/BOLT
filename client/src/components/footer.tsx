@@ -15,7 +15,7 @@ export default function Footer() {
           <div className="space-y-4">
             <div className="flex items-center space-x-2" data-testid="footer-logo">
               <LightningLogo className="w-6 h-6" />
-              <span className="text-xl font-bold font-mono">BOLT</span>
+              <span className="text-xl font-mono bolt-text">BOLT</span>
             </div>
           <p className="text-muted-foreground text-sm">
               Economic intelligence for the Bitcoin movement
