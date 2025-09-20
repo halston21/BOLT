@@ -50,8 +50,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If no metrics exist, populate with initial data
       if (metrics.length === 0) {
         const defaultMetrics = [
-          { name: "CPI (YoY)", value: "3.2%", change: "+0.1%", changeType: "negative", unit: "%", frequency: "monthly" },
-          { name: "PPI (YoY)", value: "2.4%", change: "-0.2%", changeType: "positive", unit: "%", frequency: "monthly" },
+          // Traditional Market Indices
+          { name: "S&P 500", value: "4,567.80", change: "+0.75%", changeType: "positive", unit: "", frequency: "live" },
+          { name: "Nasdaq", value: "14,234.56", change: "+1.12%", changeType: "positive", unit: "", frequency: "live" },
+          { name: "Dow Jones", value: "34,892.45", change: "+0.54%", changeType: "positive", unit: "", frequency: "live" },
+          { name: "Russell 2000", value: "1,987.34", change: "-0.23%", changeType: "negative", unit: "", frequency: "live" },
+          
+          // Volatility & Risk
+          { name: "VIX", value: "15.67", change: "-1.23%", changeType: "positive", unit: "", frequency: "live" },
+          { name: "BTC Fear & Greed", value: "62", change: "+5", changeType: "negative", unit: "", frequency: "daily" },
+          
+          // Currency & Dollar Strength
+          { name: "DXY Index", value: "103.45", change: "+0.12%", changeType: "negative", unit: "", frequency: "live" },
+          { name: "EUR/USD", value: "1.0876", change: "-0.08%", changeType: "negative", unit: "", frequency: "live" },
+          { name: "GBP/USD", value: "1.2734", change: "+0.15%", changeType: "positive", unit: "", frequency: "live" },
+          { name: "JPY/USD", value: "148.92", change: "+0.23%", changeType: "negative", unit: "", frequency: "live" },
+          
+          // Commodities
+          { name: "Gold Price", value: "$2,067", change: "+0.45%", changeType: "positive", unit: "$", frequency: "live" },
+          { name: "Silver Price", value: "$24.78", change: "+0.67%", changeType: "positive", unit: "$", frequency: "live" },
+          { name: "Oil (WTI)", value: "$78.92", change: "-1.67%", changeType: "negative", unit: "$", frequency: "live" },
+          { name: "Oil (Brent)", value: "$83.45", change: "-1.45%", changeType: "negative", unit: "$", frequency: "live" },
+          { name: "Copper", value: "$8,456", change: "-0.34%", changeType: "negative", unit: "$", frequency: "live" },
+          
+          // Interest Rates & Bonds
           { name: "Fed Funds Rate", value: "5.25%", change: "Unchanged", changeType: "neutral", unit: "%", frequency: "meeting" },
           { name: "Fed Funds Futures", value: "4.85%", change: "-0.15%", changeType: "positive", unit: "%", frequency: "live" },
           { name: "10Y Treasury", value: "4.47%", change: "-0.03%", changeType: "positive", unit: "%", frequency: "live" },
@@ -59,13 +81,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           { name: "30Y Treasury", value: "4.61%", change: "-0.02%", changeType: "positive", unit: "%", frequency: "live" },
           { name: "10Y-2Y Spread", value: "-45 bps", change: "+2 bps", changeType: "positive", unit: "bps", frequency: "live" },
           { name: "Int'l Bond Spreads", value: "+67 bps", change: "+3 bps", changeType: "negative", unit: "bps", frequency: "live" },
-          { name: "Global M2", value: "$87.2T", change: "+2.1%", changeType: "negative", unit: "$", frequency: "quarterly" },
-          { name: "DXY Index", value: "103.45", change: "+0.12%", changeType: "negative", unit: "", frequency: "live" },
-          { name: "VIX", value: "15.67", change: "-1.23%", changeType: "positive", unit: "", frequency: "live" },
-          { name: "Gold Price", value: "$2,067", change: "+0.45%", changeType: "positive", unit: "$", frequency: "live" },
-          { name: "Oil (WTI)", value: "$78.92", change: "-1.67%", changeType: "negative", unit: "$", frequency: "live" },
+          
+          // Economic Indicators
+          { name: "CPI (YoY)", value: "3.2%", change: "+0.1%", changeType: "negative", unit: "%", frequency: "monthly" },
+          { name: "PPI (YoY)", value: "2.4%", change: "-0.2%", changeType: "positive", unit: "%", frequency: "monthly" },
           { name: "Employment Rate", value: "3.7%", change: "-0.1%", changeType: "positive", unit: "%", frequency: "monthly" },
-          { name: "BTC Fear & Greed", value: "62", change: "+5", changeType: "negative", unit: "", frequency: "daily" },
+          { name: "Global M2", value: "$87.2T", change: "+2.1%", changeType: "negative", unit: "$", frequency: "quarterly" },
         ];
         
         for (const metric of defaultMetrics) {
