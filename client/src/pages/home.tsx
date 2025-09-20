@@ -2,7 +2,6 @@ import Header from "@/components/header";
 import HeroSection from "@/components/hero-section";
 import MacroDashboard from "@/components/macro-dashboard";
 import HistoricalTrends from "@/components/historical-trends";
-import VideoContent from "@/components/video-content";
 import BookRecommendations from "@/components/book-recommendations";
 import NewsletterSignup from "@/components/newsletter-signup";
 import Footer from "@/components/footer";
@@ -14,7 +13,6 @@ export default function Home() {
       <HeroSection />
       <MacroDashboard />
       <HistoricalTrends />
-      <VideoContent />
       <BookRecommendations />
       <NewsletterSignup />
       <Footer />
