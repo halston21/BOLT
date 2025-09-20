@@ -5,6 +5,7 @@ import {
   macroMetrics, 
   bitcoinData, 
   correlations,
+  historicalData,
   type Newsletter, 
   type InsertNewsletter,
   type Book,
@@ -16,10 +17,12 @@ import {
   type BitcoinData,
   type InsertBitcoinData,
   type Correlation,
-  type InsertCorrelation
+  type InsertCorrelation,
+  type HistoricalData,
+  type InsertHistoricalData
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and, gte } from "drizzle-orm";
 
 export interface IStorage {
   // Newsletter methods
@@ -45,6 +48,10 @@ export interface IStorage {
   // Correlation methods
   getAllCorrelations(): Promise<Correlation[]>;
   updateCorrelation(correlation: InsertCorrelation): Promise<Correlation>;
+  
+  // Historical data methods
+  getHistoricalData(asset: string, period: string): Promise<HistoricalData[]>;
+  insertHistoricalData(data: InsertHistoricalData): Promise<HistoricalData>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -151,6 +158,35 @@ export class DatabaseStorage implements IStorage {
         set: {
           correlation: correlation.correlation,
           lastUpdated: sql`now()`,
+        },
+      })
+      .returning();
+    return result;
+  }
+
+  async getHistoricalData(asset: string, period: string): Promise<HistoricalData[]> {
+    const now = new Date();
+    const periodDays = period === '1M' ? 30 : period === '3M' ? 90 : 180; // 6M
+    const startDate = new Date(now.getTime() - (periodDays * 24 * 60 * 60 * 1000));
+    
+    return await db
+      .select()
+      .from(historicalData)
+      .where(and(
+        eq(historicalData.asset, asset),
+        gte(historicalData.date, startDate)
+      ))
+      .orderBy(historicalData.date);
+  }
+
+  async insertHistoricalData(data: InsertHistoricalData): Promise<HistoricalData> {
+    const [result] = await db
+      .insert(historicalData)
+      .values(data)
+      .onConflictDoUpdate({
+        target: [historicalData.asset, historicalData.date],
+        set: {
+          price: data.price,
         },
       })
       .returning();

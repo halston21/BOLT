@@ -281,6 +281,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Historical data endpoint
+  app.get("/api/historical/:asset/:period", async (req, res) => {
+    try {
+      const { asset, period } = req.params;
+      
+      // Validate asset
+      if (!['BTC', 'SPX', 'GOLD'].includes(asset)) {
+        return res.status(400).json({ message: "Invalid asset. Must be BTC, SPX, or GOLD" });
+      }
+      
+      // Validate period
+      if (!['1M', '3M', '6M'].includes(period)) {
+        return res.status(400).json({ message: "Invalid period. Must be 1M, 3M, or 6M" });
+      }
+
+      const data = await storage.getHistoricalData(asset, period);
+      
+      // If no data exists, populate with sample data
+      if (data.length === 0) {
+        const sampleData = generateSampleHistoricalData(asset, period);
+        for (const dataPoint of sampleData) {
+          await storage.insertHistoricalData(dataPoint);
+        }
+        const updatedData = await storage.getHistoricalData(asset, period);
+        res.json(updatedData);
+      } else {
+        res.json(data);
+      }
+    } catch (error) {
+      console.error("Error fetching historical data:", error);
+      res.status(500).json({ message: "Failed to fetch historical data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
+}
+
+// Sample data generation for historical charts
+function generateSampleHistoricalData(asset: string, period: string) {
+  const now = new Date();
+  const periodDays = period === '1M' ? 30 : period === '3M' ? 90 : 180; // 6M
+  const dataPoints = [];
+  
+  // Base prices
+  const basePrices = {
+    'BTC': 43500,
+    'SPX': 4500,
+    'GOLD': 2000
+  };
+  
+  const basePrice = basePrices[asset as keyof typeof basePrices];
+  
+  for (let i = periodDays; i >= 0; i--) {
+    const date = new Date(now.getTime() - (i * 24 * 60 * 60 * 1000));
+    // Generate realistic price variations
+    const volatility = asset === 'BTC' ? 0.03 : asset === 'SPX' ? 0.015 : 0.01;
+    const randomChange = (Math.random() - 0.5) * 2 * volatility;
+    const trend = asset === 'BTC' ? 0.001 : asset === 'SPX' ? 0.0005 : 0.0003;
+    
+    const price = basePrice * (1 + (periodDays - i) * trend + randomChange);
+    
+    dataPoints.push({
+      asset,
+      price,
+      date,
+    });
+  }
+  
+  return dataPoints;
 }
