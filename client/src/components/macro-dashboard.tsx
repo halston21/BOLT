@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { TrendingUp, TrendingDown } from "lucide-react";
 import type { MacroMetric, Correlation } from "@shared/schema";
 
 export default function MacroDashboard() {
@@ -94,6 +95,58 @@ export default function MacroDashboard() {
               Unable to load macro metrics
             </div>
           )}
+        </div>
+
+        {/* Correlation Coefficients Section */}
+        <div className="bg-background rounded-lg p-8 border border-border mb-12" data-testid="correlation-coefficients">
+          <h3 className="text-2xl font-bold mb-8" data-testid="coefficients-title">
+            Correlation Coefficients
+          </h3>
+          
+          <div className="space-y-4">
+            {[
+              { asset: "S&P 500", correlation: 0.65, label: "Strong Positive" },
+              { asset: "Gold", correlation: -0.23, label: "Weak Negative" },
+              { asset: "DXY", correlation: -0.45, label: "Moderate Negative" },
+              { asset: "10Y Treasury", correlation: -0.38, label: "Moderate Negative" },
+              { asset: "VIX", correlation: -0.52, label: "Moderate Negative" },
+              { asset: "Oil", correlation: 0.31, label: "Weak Positive" },
+              { asset: "NASDAQ", correlation: 0.72, label: "Strong Positive" },
+              { asset: "CPI", correlation: 0.18, label: "Weak Positive" }
+            ].map((item) => (
+              <div 
+                key={item.asset}
+                className="flex items-center justify-between py-3 border-b border-border last:border-b-0"
+                data-testid={`coeff-${item.asset.toLowerCase().replace(/\s+/g, "-")}`}
+              >
+                <div className="flex items-center gap-4">
+                  <span className="text-lg font-semibold text-foreground min-w-[120px]">
+                    {item.asset}
+                  </span>
+                  <span className={`text-xs px-3 py-1 rounded-full border ${
+                    item.correlation > 0.5 ? "bg-green-500/10 text-green-400 border-green-500/20" :
+                    item.correlation > 0 ? "bg-green-500/10 text-green-400 border-green-500/20" :
+                    item.correlation < -0.4 ? "bg-red-500/10 text-red-400 border-red-500/20" :
+                    "bg-red-500/10 text-red-400 border-red-500/20"
+                  }`}>
+                    {item.label}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-lg font-mono font-bold ${
+                    item.correlation >= 0 ? "text-green-400" : "text-red-400"
+                  }`}>
+                    {item.correlation >= 0 ? "+" : ""}{item.correlation.toFixed(2)}
+                  </span>
+                  {item.correlation >= 0 ? (
+                    <TrendingUp className="w-4 h-4 text-green-400" />
+                  ) : (
+                    <TrendingDown className="w-4 h-4 text-red-400" />
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Correlation Chart Section */}
