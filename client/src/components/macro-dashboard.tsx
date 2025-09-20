@@ -1,8 +1,12 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 import type { MacroMetric, Correlation } from "@shared/schema";
 
 export default function MacroDashboard() {
+  const [selectedCorrelation, setSelectedCorrelation] = useState<string>("Gold");
+  
   const { data: macroMetrics, isLoading: metricsLoading } = useQuery<MacroMetric[]>({
     queryKey: ["/api/macro-metrics"],
     refetchInterval: 60000, // Refetch every minute
@@ -94,42 +98,62 @@ export default function MacroDashboard() {
 
         {/* Correlation Chart Section */}
         <div className="bg-background rounded-lg p-8 border border-border" data-testid="correlations-section">
-          <h3 className="text-2xl font-bold mb-6" data-testid="correlations-title">
-            Bitcoin-Macro Correlations
-          </h3>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6">
+            <h3 className="text-2xl font-bold mb-4 sm:mb-0" data-testid="correlations-title">
+              Bitcoin vs {selectedCorrelation}
+            </h3>
+            <div className="flex gap-2" data-testid="correlation-buttons">
+              <Button
+                variant={selectedCorrelation === "Gold" ? "default" : "outline"}
+                onClick={() => setSelectedCorrelation("Gold")}
+                data-testid="correlation-gold-btn"
+              >
+                Gold
+              </Button>
+              <Button
+                variant={selectedCorrelation === "S&P 500" ? "default" : "outline"}
+                onClick={() => setSelectedCorrelation("S&P 500")}
+                data-testid="correlation-spx-btn"
+              >
+                S&P 500
+              </Button>
+            </div>
+          </div>
           
           {correlationsLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <div key={index} className="text-center p-6 bg-card rounded-lg">
-                  <Skeleton className="h-4 w-16 mx-auto mb-2" />
-                  <Skeleton className="h-8 w-12 mx-auto mb-2" />
-                  <Skeleton className="h-3 w-24 mx-auto" />
-                </div>
-              ))}
+            <div className="text-center p-12 bg-card rounded-lg">
+              <Skeleton className="h-6 w-32 mx-auto mb-4" />
+              <Skeleton className="h-16 w-24 mx-auto mb-4" />
+              <Skeleton className="h-4 w-28 mx-auto" />
             </div>
           ) : correlations ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {correlations.map((correlation) => (
-                <div 
-                  key={`${correlation.asset1}-${correlation.asset2}`} 
-                  className="text-center p-6 bg-card rounded-lg"
-                  data-testid={`correlation-${correlation.asset2.toLowerCase()}`}
-                >
-                  <div className="text-sm text-muted-foreground mb-2">
-                    vs {correlation.asset2}
+            (() => {
+              const correlation = correlations.find(c => c.asset2 === selectedCorrelation);
+              return correlation ? (
+                <div className="text-center p-12 bg-card rounded-lg" data-testid={`correlation-${selectedCorrelation.toLowerCase()}`}>
+                  <div className="text-lg text-muted-foreground mb-4">
+                    Bitcoin vs {selectedCorrelation} Correlation
                   </div>
-                  <div className={`text-3xl font-mono font-bold ${getCorrelationColor(correlation.correlation)}`}>
+                  <div className={`text-6xl font-mono font-bold mb-4 ${getCorrelationColor(correlation.correlation)}`}>
                     {formatCorrelation(correlation.correlation)}
                   </div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-sm text-muted-foreground mb-2">
                     {correlation.period} correlation
                   </div>
+                  <div className="text-xs text-muted-foreground">
+                    {correlation.correlation > 0.3 ? "Strong positive correlation" : 
+                     correlation.correlation < -0.3 ? "Strong negative correlation" : 
+                     "Weak correlation"}
+                  </div>
                 </div>
-              ))}
-            </div>
+              ) : (
+                <div className="text-center text-destructive p-12" data-testid="correlation-not-found">
+                  No correlation data available for {selectedCorrelation}
+                </div>
+              );
+            })()
           ) : (
-            <div className="text-center text-destructive" data-testid="correlations-error">
+            <div className="text-center text-destructive p-12" data-testid="correlations-error">
               Unable to load correlation data
             </div>
           )}
