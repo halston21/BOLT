@@ -70,6 +70,16 @@ export const correlations = pgTable("correlations", {
   uniqueCorrelation: unique().on(table.asset1, table.asset2, table.period),
 }));
 
+export const historicalData = pgTable("historical_data", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  asset: text("asset").notNull(), // 'BTC', 'SPX', 'GOLD'
+  price: real("price").notNull(),
+  date: timestamp("date").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  uniqueAssetDate: unique().on(table.asset, table.date),
+}));
+
 // Insert schemas
 export const insertNewsletterSchema = createInsertSchema(newsletters).omit({
   id: true,
@@ -103,6 +113,11 @@ export const insertCorrelationSchema = createInsertSchema(correlations).omit({
   lastUpdated: true,
 });
 
+export const insertHistoricalDataSchema = createInsertSchema(historicalData).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertNewsletterSchema>;
@@ -118,3 +133,5 @@ export type BitcoinData = typeof bitcoinData.$inferSelect;
 export type InsertBitcoinData = z.infer<typeof insertBitcoinDataSchema>;
 export type Correlation = typeof correlations.$inferSelect;
 export type InsertCorrelation = z.infer<typeof insertCorrelationSchema>;
+export type HistoricalData = typeof historicalData.$inferSelect;
+export type InsertHistoricalData = z.infer<typeof insertHistoricalDataSchema>;
