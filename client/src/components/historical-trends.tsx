@@ -144,13 +144,13 @@ export default function HistoricalTrends() {
                             dataKey="date" 
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                            tick={{ fill: 'white', fontSize: 12 }}
                             tickFormatter={formatXAxisTick}
                           />
                           <YAxis 
                             axisLine={false}
                             tickLine={false}
-                            tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                            tick={{ fill: 'white', fontSize: 12 }}
                             tickFormatter={(value) => `${value}%`}
                           />
                           <Tooltip 
@@ -168,30 +168,36 @@ export default function HistoricalTrends() {
                           />
                           <Legend />
                           <Line 
-                            type="monotone" 
+                            type="linear" 
                             dataKey="BTC" 
                             stroke="#f97316" 
-                            strokeWidth={2}
+                            strokeWidth={3}
                             dot={false}
                             name="Bitcoin"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                             data-testid="btc-line"
                           />
                           <Line 
-                            type="monotone" 
+                            type="linear" 
                             dataKey="SPX" 
                             stroke="#3b82f6" 
-                            strokeWidth={2}
+                            strokeWidth={3}
                             dot={false}
                             name="S&P 500"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                             data-testid="spx-line"
                           />
                           <Line 
-                            type="monotone" 
+                            type="linear" 
                             dataKey="GOLD" 
                             stroke="#eab308" 
-                            strokeWidth={2}
+                            strokeWidth={3}
                             dot={false}
                             name="Gold"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                             data-testid="gold-line"
                           />
                         </LineChart>
