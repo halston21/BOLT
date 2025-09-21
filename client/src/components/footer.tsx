@@ -59,8 +59,8 @@ export default function Footer() {
             <h4 className="font-semibold">Community</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <a href="https://twitter.com/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-twitter">
-                  Twitter
+                <a href="https://x.com/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-x">
+                  X
                 </a>
               </li>
               <li>
