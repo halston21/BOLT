@@ -36,15 +36,6 @@ export default function Footer() {
               </li>
               <li>
                 <button 
-                  onClick={() => scrollToSection("content")}
-                  className="hover:text-foreground transition-colors"
-                  data-testid="footer-nav-content"
-                >
-                  Content
-                </button>
-              </li>
-              <li>
-                <button 
                   onClick={() => scrollToSection("books")}
                   className="hover:text-foreground transition-colors"
                   data-testid="footer-nav-books"
