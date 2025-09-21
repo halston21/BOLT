@@ -41,7 +41,7 @@ export default function MacroDashboard() {
   };
 
   return (
-    <section id="dashboard" className="py-16 md:py-24 bg-card" data-testid="macro-dashboard">
+    <section id="dashboard" className="py-16 md:py-24 bg-background" data-testid="macro-dashboard">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-5xl font-bold mb-6" data-testid="dashboard-title">

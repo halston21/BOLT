@@ -5,7 +5,7 @@
 :root {
   --background: hsl(0, 0%, 0%);
   --foreground: hsl(0, 0%, 100%);
-  --card: hsl(0, 0%, 10%);
+  --card: hsl(0, 0%, 3%);
   --card-foreground: hsl(0, 0%, 95%);
   --popover: hsl(0, 0%, 5%);
   --popover-foreground: hsl(0, 0%, 95%);
@@ -35,7 +35,7 @@
 .dark {
   --background: hsl(0, 0%, 0%);
   --foreground: hsl(0, 0%, 100%);
-  --card: hsl(0, 0%, 10%);
+  --card: hsl(0, 0%, 3%);
   --card-foreground: hsl(0, 0%, 95%);
   --popover: hsl(0, 0%, 5%);
   --popover-foreground: hsl(0, 0%, 95%);
