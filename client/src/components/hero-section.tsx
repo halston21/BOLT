@@ -37,7 +37,7 @@ export default function HeroSection() {
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6" data-testid="hero-title">
             <span className="text-muted-foreground">Macro Insights</span>
             <br />
-            <span className="text-primary">Economic Storm</span>
+            <span className="text-primary">at Lightning Speed</span>
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto" data-testid="hero-subtitle">
