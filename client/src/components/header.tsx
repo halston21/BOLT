@@ -31,13 +31,6 @@ export default function Header() {
               Dashboard
             </button>
             <button 
-              onClick={() => scrollToSection("content")}
-              className="text-muted-foreground hover:text-foreground transition-colors"
-              data-testid="nav-content"
-            >
-              Content
-            </button>
-            <button 
               onClick={() => scrollToSection("books")}
               className="text-muted-foreground hover:text-foreground transition-colors"
               data-testid="nav-books"
@@ -71,13 +64,6 @@ export default function Header() {
                 data-testid="mobile-nav-dashboard"
               >
                 Dashboard
-              </button>
-              <button 
-                onClick={() => scrollToSection("content")}
-                className="text-muted-foreground hover:text-foreground transition-colors text-left"
-                data-testid="mobile-nav-content"
-              >
-                Content
               </button>
               <button 
                 onClick={() => scrollToSection("books")}
