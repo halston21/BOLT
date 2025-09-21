@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertNewsletterSchema, insertBookSchema, insertVideoSchema } from "@shared/schema";
+import { insertNewsletterSchema, insertBookSchema, insertVideoSchema, insertNewsletterArticleSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -334,6 +334,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching historical data:", error);
       res.status(500).json({ message: "Failed to fetch historical data" });
+    }
+  });
+
+  // Newsletter articles endpoints
+  app.get("/api/newsletter-articles", async (req, res) => {
+    try {
+      const articles = await storage.getAllNewsletterArticles();
+      res.json(articles);
+    } catch (error) {
+      console.error("Error fetching newsletter articles:", error);
+      res.status(500).json({ message: "Failed to fetch newsletter articles" });
+    }
+  });
+
+  app.get("/api/newsletter-articles/featured", async (req, res) => {
+    try {
+      const articles = await storage.getFeaturedNewsletterArticles();
+      
+      // If no articles exist, populate with initial data
+      if (articles.length === 0) {
+        const defaultArticles = [
+          {
+            title: "The Fed's Next Move: Reading the Economic Tea Leaves",
+            excerpt: "Powell's latest speech hints at a potential pause in rate hikes. We break down what this means for Bitcoin and traditional markets in the coming quarters.",
+            readTime: "4 min read",
+            category: "Federal Reserve",
+            featured: true,
+            publishedAt: new Date(Date.now() - 24 * 60 * 60 * 1000), // 1 day ago
+          },
+          {
+            title: "Bitcoin's Correlation with Gold Hits New Highs",
+            excerpt: "Our analysis shows Bitcoin's 30-day correlation with gold has reached 0.67, the highest in two years. What's driving this convergence?",
+            readTime: "3 min read",
+            category: "Market Analysis",
+            featured: true,
+            publishedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
+          },
+          {
+            title: "The Real Inflation Picture: Beyond the CPI Headlines",
+            excerpt: "While headline CPI showed 3.2%, our basket of everyday goods tells a different story. See which sectors are still experiencing double-digit inflation.",
+            readTime: "5 min read",
+            category: "Inflation",
+            featured: true,
+            publishedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 1 week ago
+          },
+        ];
+        
+        for (const article of defaultArticles) {
+          await storage.createNewsletterArticle(article);
+        }
+        
+        const updatedArticles = await storage.getFeaturedNewsletterArticles();
+        res.json(updatedArticles);
+      } else {
+        res.json(articles);
+      }
+    } catch (error) {
+      console.error("Error fetching featured newsletter articles:", error);
+      res.status(500).json({ message: "Failed to fetch featured newsletter articles" });
     }
   });
 

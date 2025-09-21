@@ -6,6 +6,7 @@ import {
   bitcoinData, 
   correlations,
   historicalData,
+  newsletterArticles,
   type Newsletter, 
   type InsertNewsletter,
   type Book,
@@ -19,7 +20,9 @@ import {
   type Correlation,
   type InsertCorrelation,
   type HistoricalData,
-  type InsertHistoricalData
+  type InsertHistoricalData,
+  type NewsletterArticle,
+  type InsertNewsletterArticle
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, gte } from "drizzle-orm";
@@ -52,6 +55,11 @@ export interface IStorage {
   // Historical data methods
   getHistoricalData(asset: string, period: string): Promise<HistoricalData[]>;
   insertHistoricalData(data: InsertHistoricalData): Promise<HistoricalData>;
+  
+  // Newsletter articles methods
+  getAllNewsletterArticles(): Promise<NewsletterArticle[]>;
+  getFeaturedNewsletterArticles(): Promise<NewsletterArticle[]>;
+  createNewsletterArticle(article: InsertNewsletterArticle): Promise<NewsletterArticle>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -189,6 +197,30 @@ export class DatabaseStorage implements IStorage {
           price: data.price,
         },
       })
+      .returning();
+    return result;
+  }
+
+  async getAllNewsletterArticles(): Promise<NewsletterArticle[]> {
+    return await db
+      .select()
+      .from(newsletterArticles)
+      .orderBy(desc(newsletterArticles.publishedAt));
+  }
+
+  async getFeaturedNewsletterArticles(): Promise<NewsletterArticle[]> {
+    return await db
+      .select()
+      .from(newsletterArticles)
+      .where(eq(newsletterArticles.featured, true))
+      .orderBy(desc(newsletterArticles.publishedAt))
+      .limit(3);
+  }
+
+  async createNewsletterArticle(article: InsertNewsletterArticle): Promise<NewsletterArticle> {
+    const [result] = await db
+      .insert(newsletterArticles)
+      .values(article)
       .returning();
     return result;
   }
