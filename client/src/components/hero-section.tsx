@@ -35,7 +35,7 @@ export default function HeroSection() {
       <div className="container mx-auto px-4 text-center relative z-10">
         <div className="fade-in">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6" data-testid="hero-title">
-            <span className="text-muted-foreground">Track the</span>
+            <span className="text-muted-foreground">Macro Insights</span>
             <br />
             <span className="text-primary">Economic Storm</span>
           </h1>
