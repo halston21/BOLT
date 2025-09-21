@@ -11,17 +11,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const data = await storage.getLatestBitcoinData();
       if (!data) {
-        // Fetch from CoinGecko API
-        const response = await fetch(
-          `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true`
-        );
+        // Fetch from CoinGecko API and blockchain.info for block height
+        const [priceResponse, blockResponse] = await Promise.all([
+          fetch(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true`),
+          fetch(`https://blockchain.info/q/getblockcount`)
+        ]);
         
-        if (!response.ok) {
-          throw new Error("Failed to fetch Bitcoin data");
+        if (!priceResponse.ok) {
+          throw new Error("Failed to fetch Bitcoin price data");
         }
         
-        const apiData = await response.json();
+        if (!blockResponse.ok) {
+          throw new Error("Failed to fetch Bitcoin block height");
+        }
+        
+        const apiData = await priceResponse.json();
         const bitcoin = apiData.bitcoin;
+        const blockHeight = parseInt(await blockResponse.text());
         
         const bitcoinData = {
           price: bitcoin.usd,
@@ -29,6 +35,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           changePercent24h: bitcoin.usd_24h_change || 0,
           marketCap: bitcoin.usd_market_cap || null,
           volume24h: bitcoin.usd_24h_vol || null,
+          blockHeight: blockHeight || null,
         };
         
         const savedData = await storage.updateBitcoinData(bitcoinData);
