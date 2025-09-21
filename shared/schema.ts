@@ -56,6 +56,7 @@ export const bitcoinData = pgTable("bitcoin_data", {
   changePercent24h: real("change_percent_24h").notNull(),
   marketCap: real("market_cap"),
   volume24h: real("volume_24h"),
+  blockHeight: integer("block_height"),
   timestamp: timestamp("timestamp").defaultNow().notNull(),
 });
 
