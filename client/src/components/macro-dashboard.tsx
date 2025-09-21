@@ -66,7 +66,30 @@ export default function MacroDashboard() {
               </div>
             ))
           ) : macroMetrics ? (
-            macroMetrics.filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed" && metric.name !== "JPY/USD").map((metric) => (
+            macroMetrics.filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed" && metric.name !== "JPY/USD")
+              .sort((a, b) => {
+                const getMetricOrder = (name: string) => {
+                  // Indices first
+                  if (name.includes("S&P") || name.includes("SPX") || name.includes("Nasdaq") || name.includes("NASDAQ") || name.includes("VIX") || name.includes("Dow") || name.includes("Russell")) return 1;
+                  // Oil and metals second
+                  if (name.includes("Oil") || name.includes("Gold") || name.includes("Silver") || name.includes("WTI") || name.includes("Brent")) return 2;
+                  // Treasuries third
+                  if (name.includes("Treasury") || name.includes("Yield") || name.includes("10Y") || name.includes("2Y") || name.includes("Spread")) return 3;
+                  // Everything else last
+                  return 4;
+                };
+                
+                const orderA = getMetricOrder(a.name);
+                const orderB = getMetricOrder(b.name);
+                
+                if (orderA !== orderB) {
+                  return orderA - orderB;
+                }
+                
+                // Within same category, sort alphabetically
+                return a.name.localeCompare(b.name);
+              })
+              .map((metric) => (
               <div 
                 key={metric.id} 
                 className="bg-background rounded-lg p-6 metric-card"
