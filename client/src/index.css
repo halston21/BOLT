@@ -28,8 +28,8 @@
   --chart-3: hsl(60, 100%, 50%);
   --chart-4: hsl(240, 100%, 50%);
   --chart-5: hsl(300, 100%, 50%);
-  --font-sans: 'Space Grotesk', 'Oxanium', system-ui, sans-serif;
-  --font-mono: 'Space Mono', 'Source Code Pro', Monaco, monospace;
+  --font-sans: 'IBM Plex Sans', 'Outfit', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Roboto Mono', Monaco, monospace;
 }
 
 .dark {
