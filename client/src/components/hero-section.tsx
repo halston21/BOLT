@@ -31,9 +31,6 @@ export default function HeroSection() {
 
   return (
     <section className="relative py-16 md:py-24 overflow-hidden" data-testid="hero-section">
-      <div className="absolute inset-0 flex items-center justify-center opacity-10">
-        <LightningLogo className="w-96 h-96" animate />
-      </div>
       
       <div className="container mx-auto px-4 text-center relative z-10">
         <div className="fade-in">
