@@ -69,8 +69,8 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="https://github.com/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-github">
-                  GitHub
+                <a href="https://instagram.com/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-instagram">
+                  Instagram
                 </a>
               </li>
             </ul>
