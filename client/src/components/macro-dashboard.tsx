@@ -66,7 +66,7 @@ export default function MacroDashboard() {
               </div>
             ))
           ) : macroMetrics ? (
-            macroMetrics.filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed" && metric.name !== "JPY/USD" && metric.name !== "EUR/USD" && metric.name !== "Fed Funds Futures")
+            macroMetrics.filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed" && metric.name !== "JPY/USD" && metric.name !== "EUR/USD" && metric.name !== "Fed Funds Futures" && metric.name !== "Fed Funds Rate")
               .sort((a, b) => {
                 const getMetricOrder = (name: string) => {
                   // Indices first
