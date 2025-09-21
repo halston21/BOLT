@@ -108,7 +108,7 @@ export default function Footer() {
         
         <div className="border-t border-border mt-12 pt-8 text-center text-sm text-muted-foreground">
           <p data-testid="footer-copyright">
-            &copy; 2024 BOLT. Tracking the economic storm since inception.
+            &copy; 2025 BOLT. Tracking the economic storm since inception.
           </p>
         </div>
       </div>
