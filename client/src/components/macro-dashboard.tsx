@@ -66,7 +66,7 @@ export default function MacroDashboard() {
               </div>
             ))
           ) : macroMetrics ? (
-            macroMetrics.filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed").map((metric) => (
+            macroMetrics.filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed" && metric.name !== "JPY/USD").map((metric) => (
               <div 
                 key={metric.id} 
                 className="bg-background rounded-lg p-6 metric-card"
