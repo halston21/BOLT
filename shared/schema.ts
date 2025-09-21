@@ -81,6 +81,17 @@ export const historicalData = pgTable("historical_data", {
   uniqueAssetDate: unique().on(table.asset, table.date),
 }));
 
+export const newsletterArticles = pgTable("newsletter_articles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  excerpt: text("excerpt").notNull(),
+  readTime: text("read_time").notNull(), // e.g., "5 min read"
+  category: text("category").notNull(), // e.g., "Market Analysis", "Federal Reserve", "Bitcoin"
+  featured: boolean("featured").default(false).notNull(),
+  publishedAt: timestamp("published_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertNewsletterSchema = createInsertSchema(newsletters).omit({
   id: true,
@@ -119,6 +130,11 @@ export const insertHistoricalDataSchema = createInsertSchema(historicalData).omi
   createdAt: true,
 });
 
+export const insertNewsletterArticleSchema = createInsertSchema(newsletterArticles).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertNewsletterSchema>;
@@ -136,3 +152,5 @@ export type Correlation = typeof correlations.$inferSelect;
 export type InsertCorrelation = z.infer<typeof insertCorrelationSchema>;
 export type HistoricalData = typeof historicalData.$inferSelect;
 export type InsertHistoricalData = z.infer<typeof insertHistoricalDataSchema>;
+export type NewsletterArticle = typeof newsletterArticles.$inferSelect;
+export type InsertNewsletterArticle = z.infer<typeof insertNewsletterArticleSchema>;
