@@ -41,7 +41,7 @@ export default function HeroSection() {
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto" data-testid="hero-subtitle">
-            Charge into the future of finance. Track the economic storm. Stay Bolted.
+            Charge into the future of finance. Track the economic storm.
           </p>
           
           {/* Bitcoin Hero Price Card */}
