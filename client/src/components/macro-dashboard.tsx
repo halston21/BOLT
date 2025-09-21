@@ -172,68 +172,6 @@ export default function MacroDashboard() {
           </div>
         </div>
 
-        {/* Correlation Chart Section */}
-        <div className="bg-background rounded-lg p-8 border border-border" data-testid="correlations-section">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6">
-            <h3 className="text-2xl font-bold mb-4 sm:mb-0" data-testid="correlations-title">
-              Bitcoin vs {selectedCorrelation}
-            </h3>
-            <div className="flex gap-2" data-testid="correlation-buttons">
-              <Button
-                variant={selectedCorrelation === "Gold" ? "default" : "outline"}
-                onClick={() => setSelectedCorrelation("Gold")}
-                data-testid="correlation-gold-btn"
-              >
-                Gold
-              </Button>
-              <Button
-                variant={selectedCorrelation === "S&P 500" ? "default" : "outline"}
-                onClick={() => setSelectedCorrelation("S&P 500")}
-                data-testid="correlation-spx-btn"
-              >
-                S&P 500
-              </Button>
-            </div>
-          </div>
-          
-          {correlationsLoading ? (
-            <div className="text-center p-12 bg-card rounded-lg">
-              <Skeleton className="h-6 w-32 mx-auto mb-4" />
-              <Skeleton className="h-16 w-24 mx-auto mb-4" />
-              <Skeleton className="h-4 w-28 mx-auto" />
-            </div>
-          ) : correlations ? (
-            (() => {
-              const correlation = correlations.find(c => c.asset2 === selectedCorrelation);
-              return correlation ? (
-                <div className="text-center p-12 bg-card rounded-lg" data-testid={`correlation-${selectedCorrelation.toLowerCase()}`}>
-                  <div className="text-lg text-muted-foreground mb-4">
-                    Bitcoin vs {selectedCorrelation} Correlation
-                  </div>
-                  <div className={`text-6xl font-mono font-bold mb-4 ${getCorrelationColor(correlation.correlation)}`}>
-                    {formatCorrelation(correlation.correlation)}
-                  </div>
-                  <div className="text-sm text-muted-foreground mb-2">
-                    {correlation.period} correlation
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {correlation.correlation > 0.3 ? "Strong positive correlation" : 
-                     correlation.correlation < -0.3 ? "Strong negative correlation" : 
-                     "Weak correlation"}
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center text-destructive p-12" data-testid="correlation-not-found">
-                  No correlation data available for {selectedCorrelation}
-                </div>
-              );
-            })()
-          ) : (
-            <div className="text-center text-destructive p-12" data-testid="correlations-error">
-              Unable to load correlation data
-            </div>
-          )}
-        </div>
       </div>
     </section>
   );
