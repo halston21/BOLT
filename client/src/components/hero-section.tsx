@@ -29,6 +29,10 @@ export default function HeroSection() {
     return `${sign}${formatPrice(Math.abs(changeAmount))}`;
   };
 
+  const formatBlockHeight = (blockHeight: number) => {
+    return new Intl.NumberFormat("en-US").format(blockHeight);
+  };
+
   return (
     <section className="relative py-16 md:py-24 overflow-hidden" data-testid="hero-section">
       
@@ -86,6 +90,15 @@ export default function HeroSection() {
                       {formatChangeAmount(bitcoinData.price, bitcoinData.changePercent24h)}
                     </span>
                   </div>
+                  {/* Block Height */}
+                  {bitcoinData.blockHeight && (
+                    <div className="mt-4 text-center">
+                      <div className="text-muted-foreground text-sm mb-1">Block Height</div>
+                      <div className="text-2xl font-mono font-bold text-primary" data-testid="bitcoin-block-height">
+                        {formatBlockHeight(bitcoinData.blockHeight)}
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
                 <div className="text-destructive" data-testid="bitcoin-error">

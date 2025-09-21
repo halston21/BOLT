@@ -22,12 +22,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         if (!blockResponse.ok) {
-          throw new Error("Failed to fetch Bitcoin block height");
+          console.warn("Failed to fetch Bitcoin block height from blockchain.info:", blockResponse.status, blockResponse.statusText);
         }
         
         const apiData = await priceResponse.json();
         const bitcoin = apiData.bitcoin;
-        const blockHeight = parseInt(await blockResponse.text());
+        
+        let blockHeight = null;
+        if (blockResponse.ok) {
+          try {
+            const blockText = await blockResponse.text();
+            console.log("Block height response text:", blockText);
+            blockHeight = parseInt(blockText);
+            if (isNaN(blockHeight)) {
+              console.warn("Block height response is not a valid number:", blockText);
+              blockHeight = null;
+            }
+          } catch (error) {
+            console.error("Error parsing block height:", error);
+            blockHeight = null;
+          }
+        }
         
         const bitcoinData = {
           price: bitcoin.usd,
