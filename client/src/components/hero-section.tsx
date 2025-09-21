@@ -40,8 +40,12 @@ export default function HeroSection() {
             <span className="text-primary">at Lightning Speed</span>
           </h1>
           
-          <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto" data-testid="hero-subtitle">
+          <p className="text-xl md:text-2xl text-muted-foreground mb-6 max-w-3xl mx-auto" data-testid="hero-subtitle">
             Charge into the future of finance. Track the economic storm.
+          </p>
+          
+          <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto font-bold" data-testid="hero-tagline">
+            Stay Bolted.
           </p>
           
           {/* Bitcoin Hero Price Card */}
