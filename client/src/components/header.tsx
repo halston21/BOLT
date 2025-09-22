@@ -13,6 +13,16 @@ export default function Header() {
     setIsMenuOpen(false);
   };
 
+  const scrollToBooks = () => {
+    // Set hash to indicate books tab should be active
+    window.location.hash = 'books';
+    const element = document.getElementById("newsletter");
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+    setIsMenuOpen(false);
+  };
+
   return (
     <header className="border-b border-border sticky top-0 z-50 bg-background/95 backdrop-blur-sm" data-testid="header">
       <div className="container mx-auto px-4 py-4">
@@ -31,7 +41,7 @@ export default function Header() {
               Dashboard
             </button>
             <button 
-              onClick={() => scrollToSection("newsletter")}
+              onClick={scrollToBooks}
               className="text-muted-foreground hover:text-foreground transition-colors"
               data-testid="nav-books"
             >
@@ -66,7 +76,7 @@ export default function Header() {
                 Dashboard
               </button>
               <button 
-                onClick={() => scrollToSection("newsletter")}
+                onClick={scrollToBooks}
                 className="text-muted-foreground hover:text-foreground transition-colors text-left"
                 data-testid="mobile-nav-books"
               >

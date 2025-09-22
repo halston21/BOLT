@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,15 @@ export default function NewsletterSignup() {
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [activeTab, setActiveTab] = useState<"newsletter" | "books">("newsletter");
   const { toast } = useToast();
+
+  // Check for URL hash to determine initial tab
+  useEffect(() => {
+    if (window.location.hash === '#books') {
+      setActiveTab("books");
+      // Clear the hash after handling it
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
 
   const { data: subscriberCount } = useQuery<NewsletterResponse>({
     queryKey: ["/api/newsletter/count"],
