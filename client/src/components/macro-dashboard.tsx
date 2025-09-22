@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, TrendingDown } from "lucide-react";
+import { TrendingUp, TrendingDown, Info } from "lucide-react";
 import type { MacroMetric, Correlation } from "@shared/schema";
 
 export default function MacroDashboard() {
@@ -38,6 +38,53 @@ export default function MacroDashboard() {
     if (correlation > 0.3) return "text-green-400";
     if (correlation < -0.3) return "text-red-400";
     return "text-yellow-400";
+  };
+
+  const getMetricExplanation = (name: string): string => {
+    const explanations: { [key: string]: string } = {
+      // Stock Indices
+      "S&P 500": "When stocks rise, risk appetite increases, often boosting Bitcoin as investors seek higher returns",
+      "SPX": "When stocks rise, risk appetite increases, often boosting Bitcoin as investors seek higher returns", 
+      "NASDAQ": "Tech-heavy index closely tied to Bitcoin; when tech stocks rally, crypto typically follows",
+      "VIX": "Fear gauge - high volatility often drives investors to both cash and Bitcoin as alternative stores of value",
+      "Dow Jones": "Traditional market health indicator; strong performance can signal institutional confidence in risk assets",
+      "Russell 2000": "Small-cap performance reflects broader risk appetite that extends to Bitcoin",
+      
+      // Precious Metals & Commodities
+      "Gold": "Traditional store of value - when gold rises, it validates Bitcoin's digital gold narrative",
+      "Silver": "Industrial metal that tracks inflation fears, correlating with Bitcoin's hedge properties",
+      "Oil": "Energy prices drive inflation expectations; higher oil can make Bitcoin attractive as an inflation hedge",
+      "WTI Crude": "Energy costs impact mining profitability and overall inflation, affecting Bitcoin demand",
+      "Brent Crude": "Global oil benchmark affecting worldwide inflation and Bitcoin mining economics",
+      
+      // Treasury & Interest Rates  
+      "10Y Treasury": "Bond yields compete with Bitcoin for investment capital; rising yields can pressure crypto prices",
+      "2Y Treasury": "Short-term rates signal Fed policy direction, impacting Bitcoin's appeal as a monetary alternative",
+      "10Y-2Y Spread": "Yield curve shape predicts economic cycles; inversions often drive alternative asset demand",
+      "30Y Treasury": "Long-term rates affect Bitcoin's valuation relative to traditional long-term investments",
+      "Treasury Yield": "Government bond returns compete directly with Bitcoin's potential returns",
+      
+      // Currency & Inflation
+      "DXY": "Dollar strength makes Bitcoin more expensive globally and reduces demand from international buyers",
+      "CPI": "Consumer prices directly measure the inflation that Bitcoin aims to hedge against",
+      "Core CPI": "Underlying inflation trends without volatile items; persistent rises validate Bitcoin's monetary policy critique",
+      "PPI": "Producer prices lead consumer prices; rising PPI suggests future inflation that benefits hard assets",
+      
+      // Default fallback
+      "default": "Economic indicator that influences market sentiment and capital flows affecting Bitcoin adoption"
+    };
+
+    // Check for exact match first
+    if (explanations[name]) return explanations[name];
+    
+    // Check for partial matches
+    for (const [key, explanation] of Object.entries(explanations)) {
+      if (name.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(name.toLowerCase())) {
+        return explanation;
+      }
+    }
+    
+    return explanations["default"];
   };
 
   return (
@@ -92,7 +139,7 @@ export default function MacroDashboard() {
               .map((metric) => (
               <div 
                 key={metric.id} 
-                className="bg-background rounded-lg p-6 metric-card"
+                className="bg-background rounded-lg p-6 metric-card group relative"
                 data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-")}`}
               >
                 <div className="flex items-center justify-between mb-4">
@@ -107,10 +154,13 @@ export default function MacroDashboard() {
                   {metric.value}
                 </div>
                 {metric.change && (
-                  <div className={`text-sm ${getChangeColorClass(metric.changeType)}`} data-testid="metric-change">
+                  <div className={`text-sm mb-3 ${getChangeColorClass(metric.changeType)}`} data-testid="metric-change">
                     {metric.change}
                   </div>
                 )}
+                <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3" data-testid="metric-explanation">
+                  {getMetricExplanation(metric.name)}
+                </div>
               </div>
             ))
           ) : (
@@ -122,9 +172,15 @@ export default function MacroDashboard() {
 
         {/* Correlation Coefficients Section */}
         <div className="bg-background rounded-lg p-8 border border-border mb-12" data-testid="correlation-coefficients">
-          <h3 className="text-2xl font-bold mb-8" data-testid="coefficients-title">
-            Correlation Coefficients
-          </h3>
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold mb-4" data-testid="coefficients-title">
+              Bitcoin Correlations
+            </h3>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              These correlations show how Bitcoin moves relative to traditional assets. Positive values mean they tend to move together, 
+              negative values mean they move in opposite directions. Understanding these relationships helps predict Bitcoin's behavior during economic shifts.
+            </p>
+          </div>
           
           <div className="space-y-4">
             {[
