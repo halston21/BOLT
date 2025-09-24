@@ -1537,6 +1537,70 @@ As the banking system adapts to digital-age realities, institutions that underst
     }
   });
 
+  // Admin newsletter articles routes
+  app.get("/api/admin/newsletter-articles", requireAuth, async (req, res) => {
+    try {
+      const articles = await storage.getAllNewsletterArticlesAdmin();
+      res.json(articles);
+    } catch (error) {
+      console.error("Error fetching admin newsletter articles:", error);
+      res.status(500).json({ message: "Failed to fetch articles" });
+    }
+  });
+
+  app.get("/api/admin/newsletter-articles/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const article = await storage.getNewsletterArticleById(id);
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      res.json(article);
+    } catch (error) {
+      console.error("Error fetching newsletter article:", error);
+      res.status(500).json({ message: "Failed to fetch article" });
+    }
+  });
+
+  app.post("/api/admin/newsletter-articles", requireAuth, async (req, res) => {
+    try {
+      const articleData = insertNewsletterArticleSchema.parse(req.body);
+      const article = await storage.createNewsletterArticle(articleData);
+      res.json(article);
+    } catch (error) {
+      console.error("Error creating newsletter article:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid article data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create article" });
+    }
+  });
+
+  app.patch("/api/admin/newsletter-articles/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      // Validate the updates (partial validation)
+      const article = await storage.updateNewsletterArticle(id, updates);
+      res.json(article);
+    } catch (error) {
+      console.error("Error updating newsletter article:", error);
+      res.status(500).json({ message: "Failed to update article" });
+    }
+  });
+
+  app.delete("/api/admin/newsletter-articles/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteNewsletterArticle(id);
+      res.json({ message: "Article deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting newsletter article:", error);
+      res.status(500).json({ message: "Failed to delete article" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
