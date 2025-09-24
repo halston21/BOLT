@@ -29,10 +29,7 @@ export default function AdminLogin() {
 
   const loginMutation = useMutation({
     mutationFn: (data: LoginFormData) => 
-      apiRequest("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify(data),
-      }),
+      apiRequest("POST", "/api/auth/login", data),
     onSuccess: () => {
       setError("");
       setLocation("/admin");

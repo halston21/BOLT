@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import { storage } from "./storage";
 import { insertNewsletterSchema, insertBookSchema, insertVideoSchema, insertNewsletterArticleSchema, insertDeepDiveArticleSchema, loginSchema } from "@shared/schema";
 import { z } from "zod";
@@ -44,6 +46,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Initialize admin user on startup
   await initializeAdmin();
+  
+  // Configure session middleware
+  const PgSession = connectPgSimple(session);
+  
+  app.use(session({
+    store: new PgSession({
+      conString: process.env.DATABASE_URL,
+      tableName: 'session', // Use a different table for sessions
+    }),
+    secret: process.env.SESSION_SECRET || 'bolt-admin-secret-key-change-in-production',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env.NODE_ENV === 'production',
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+    },
+  }));
   
   // Bitcoin data endpoint
   app.get("/api/bitcoin", async (req, res) => {

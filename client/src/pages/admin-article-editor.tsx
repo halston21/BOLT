@@ -82,12 +82,9 @@ export default function AdminArticleEditor() {
         : "/api/admin/deep-dive-articles";
       const method = isEditing ? "PATCH" : "POST";
       
-      return apiRequest(url, {
-        method,
-        body: JSON.stringify({
-          ...data,
-          tags: data.tags || [],
-        }),
+      return apiRequest(method, url, {
+        ...data,
+        tags: data.tags || [],
       });
     },
     onSuccess: () => {

@@ -153,6 +153,11 @@ export const insertNewsletterArticleSchema = createInsertSchema(newsletterArticl
 export const insertDeepDiveArticleSchema = createInsertSchema(deepDiveArticles).omit({
   id: true,
   createdAt: true,
+}).extend({
+  publishedAt: z.union([
+    z.date(),
+    z.string().transform((str) => new Date(str)),
+  ]),
 });
 
 // Auth schemas
