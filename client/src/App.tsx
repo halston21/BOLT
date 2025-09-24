@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import AdminLogin from "@/pages/admin-login";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminArticleEditor from "@/pages/admin-article-editor";
+import AdminNewsletterEditor from "@/pages/admin-newsletter-editor";
 
 function Router() {
   return (
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/articles/:id" component={AdminArticleEditor} />
+      <Route path="/admin/newsletter/:id" component={AdminNewsletterEditor} />
       <Route component={NotFound} />
     </Switch>
   );

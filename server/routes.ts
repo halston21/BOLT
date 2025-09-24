@@ -1579,13 +1579,15 @@ As the banking system adapts to digital-age realities, institutions that underst
   app.patch("/api/admin/newsletter-articles/:id", requireAuth, async (req, res) => {
     try {
       const { id } = req.params;
-      const updates = req.body;
+      const updates = insertNewsletterArticleSchema.parse(req.body);
       
-      // Validate the updates (partial validation)
       const article = await storage.updateNewsletterArticle(id, updates);
       res.json(article);
     } catch (error) {
       console.error("Error updating newsletter article:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid article data", errors: error.errors });
+      }
       res.status(500).json({ message: "Failed to update article" });
     }
   });

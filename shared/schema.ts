@@ -148,6 +148,11 @@ export const insertHistoricalDataSchema = createInsertSchema(historicalData).omi
 export const insertNewsletterArticleSchema = createInsertSchema(newsletterArticles).omit({
   id: true,
   createdAt: true,
+}).extend({
+  publishedAt: z.union([
+    z.date(),
+    z.string().transform((str) => new Date(str)),
+  ]),
 });
 
 export const insertDeepDiveArticleSchema = createInsertSchema(deepDiveArticles).omit({
