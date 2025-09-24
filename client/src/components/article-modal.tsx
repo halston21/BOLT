@@ -1,7 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Tag, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Clock, Tag } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { DeepDiveArticle } from "@shared/schema";
 
@@ -107,15 +106,6 @@ export default function ArticleModal({ article, isOpen, onClose }: ArticleModalP
                 </div>
               </div>
               
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={onClose}
-                className="flex-shrink-0"
-                data-testid="modal-close-button"
-              >
-                <X className="w-4 h-4" />
-              </Button>
             </div>
           </DialogHeader>
 

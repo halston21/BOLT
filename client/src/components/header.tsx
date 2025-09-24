@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import LightningLogo from "./lightning-logo";
+import StormWatch from "./storm-watch";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -54,6 +55,7 @@ export default function Header() {
             >
               Newsletter
             </button>
+            <StormWatch />
           </div>
           
           <button 
@@ -89,6 +91,9 @@ export default function Header() {
               >
                 Newsletter
               </button>
+              <div className="text-left">
+                <StormWatch />
+              </div>
             </div>
           </div>
         )}
