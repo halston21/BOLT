@@ -396,6 +396,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Deep dive articles endpoints
+  app.get("/api/deep-dive-articles", async (req, res) => {
+    try {
+      const articles = await storage.getAllDeepDiveArticles();
+      res.json(articles);
+    } catch (error) {
+      console.error("Error fetching deep dive articles:", error);
+      res.status(500).json({ message: "Failed to fetch deep dive articles" });
+    }
+  });
+
+  app.get("/api/deep-dive-articles/featured", async (req, res) => {
+    try {
+      const articles = await storage.getFeaturedDeepDiveArticles();
+      
+      // If no articles exist, populate with initial data
+      if (articles.length === 0) {
+        const defaultArticles = [
+          {
+            title: "The GENIUS Act: Bitcoin's Path to Federal Adoption",
+            description: "Comprehensive analysis of the proposed GENIUS Act and how it could position Bitcoin as a strategic national asset. We examine the legislative framework, bipartisan support, and implications for monetary policy.",
+            content: null, // Will link to external source
+            category: "Legislation",
+            tags: ["GENIUS Act", "Federal Policy", "Strategic Reserve", "Congressional Bills"],
+            readTime: "12 min read",
+            externalUrl: "https://cynthialummis.senate.gov/genius-act/",
+            featured: true,
+            publishedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+          },
+          {
+            title: "Central Bank Digital Currencies: The Global Race Intensifies",
+            description: "As China's digital yuan gains traction and the EU accelerates CBDC development, we analyze how digital sovereign currencies could reshape global monetary systems and Bitcoin's role as neutral money.",
+            content: null,
+            category: "Geopolitics",
+            tags: ["CBDC", "Digital Yuan", "Monetary Sovereignty", "Global Finance"],
+            readTime: "15 min read",
+            externalUrl: null,
+            featured: true,
+            publishedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+          },
+          {
+            title: "The Energy Nexus: Bitcoin Mining and National Grid Stability",
+            description: "Deep dive into how Bitcoin mining operations are increasingly becoming grid stabilizers, providing demand response services, and supporting renewable energy development across Texas, Wyoming, and beyond.",
+            content: null,
+            category: "Macro Economics",
+            tags: ["Energy Markets", "Grid Stability", "Renewable Energy", "Mining Economics"],
+            readTime: "18 min read",
+            externalUrl: null,
+            featured: true,
+            publishedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 1 week ago
+          },
+          {
+            title: "Dedollarization Accelerates: BRICS Currency Basket Analysis",
+            description: "Examining the implications of BRICS nations' push for alternative settlement systems. How the proposed currency basket affects US dollar dominance and Bitcoin's emergence as apolitical settlement layer.",
+            content: null,
+            category: "Geopolitics",
+            tags: ["BRICS", "Dedollarization", "Settlement Systems", "Currency Wars"],
+            readTime: "14 min read",
+            externalUrl: null,
+            featured: true,
+            publishedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), // 10 days ago
+          },
+          {
+            title: "Federal Reserve's Balance Sheet Normalization: The Bitcoin Correlation",
+            description: "Quantitative analysis of Bitcoin's price behavior during previous Fed tightening cycles. We model potential scenarios for Bitcoin during continued balance sheet reduction and what it means for macro investors.",
+            content: null,
+            category: "Macro Economics",
+            tags: ["Federal Reserve", "Balance Sheet", "Quantitative Tightening", "Correlation Analysis"],
+            readTime: "16 min read",
+            externalUrl: null,
+            featured: true,
+            publishedAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000), // 2 weeks ago
+          },
+          {
+            title: "The Silicon Valley Bank Collapse: Systemic Risk in the Digital Age",
+            description: "Post-mortem analysis of SVB's failure and its implications for the traditional banking system. How duration risk, deposit flight, and digital bank runs accelerate financial instability in modern markets.",
+            content: null,
+            category: "Macro Economics",
+            tags: ["Banking Crisis", "Systemic Risk", "Duration Risk", "Financial Stability"],
+            readTime: "20 min read",
+            externalUrl: null,
+            featured: true,
+            publishedAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000), // 3 weeks ago
+          },
+        ];
+        
+        for (const article of defaultArticles) {
+          await storage.createDeepDiveArticle(article);
+        }
+        
+        const updatedArticles = await storage.getFeaturedDeepDiveArticles();
+        res.json(updatedArticles);
+      } else {
+        res.json(articles);
+      }
+    } catch (error) {
+      console.error("Error fetching featured deep dive articles:", error);
+      res.status(500).json({ message: "Failed to fetch featured deep dive articles" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
