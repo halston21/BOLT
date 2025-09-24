@@ -225,6 +225,7 @@ export default function AdminArticleEditor() {
                           <FormControl>
                             <Textarea 
                               {...field}
+                              value={field.value || ""}
                               placeholder="Write your article content here..."
                               rows={20}
                               className="font-mono text-sm"
@@ -248,6 +249,7 @@ export default function AdminArticleEditor() {
                           <FormControl>
                             <Input 
                               {...field}
+                              value={field.value || ""}
                               type="url"
                               placeholder="https://example.com"
                               data-testid="input-external-url"
