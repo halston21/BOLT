@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
 import LightningLogo from "@/components/lightning-logo";
 import { insertNewsletterArticleSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
@@ -33,6 +35,7 @@ export default function AdminNewsletterEditor() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const isEditing = params.id !== "new";
+  const [showPreview, setShowPreview] = useState(false);
 
   const { data: article, isLoading } = useQuery<NewsletterArticle>({
     queryKey: ["/api/admin/newsletter-articles", params.id],
@@ -120,7 +123,7 @@ export default function AdminNewsletterEditor() {
             <div className="flex items-center space-x-2">
               <Button 
                 variant="outline" 
-                onClick={() => {/* Preview functionality */}}
+                onClick={() => setShowPreview(true)}
                 data-testid="button-preview"
               >
                 <Eye className="w-4 h-4 mr-2" />
@@ -320,6 +323,58 @@ export default function AdminNewsletterEditor() {
           </form>
         </Form>
       </main>
+
+      {/* Preview Modal */}
+      <Dialog open={showPreview} onOpenChange={setShowPreview}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Newsletter Article Preview</DialogTitle>
+            <DialogDescription>
+              Preview of how this article will appear in the Storm Watch section
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Article Preview Card */}
+            <Card className="border border-border bg-card/50 backdrop-blur-sm">
+              <CardContent className="pt-6">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center space-x-2">
+                    <Badge variant="outline" className="text-xs">
+                      {form.watch("category") || "Category"}
+                    </Badge>
+                    {form.watch("featured") && (
+                      <Badge className="text-xs bg-primary">
+                        Featured
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {form.watch("readTime") || "Read time"}
+                  </div>
+                </div>
+                
+                <h3 className="text-lg font-semibold text-foreground mb-3 leading-tight">
+                  {form.watch("title") || "Article Title"}
+                </h3>
+                
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {form.watch("excerpt") || "Article excerpt will appear here..."}
+                </p>
+                
+                <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+                  <div className="text-xs text-muted-foreground">
+                    Published: {form.watch("publishedAt") ? 
+                      new Date(form.watch("publishedAt")).toLocaleDateString() : 
+                      "Today"
+                    }
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
