@@ -1,13 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Clock, Tag, ArrowRight } from "lucide-react";
+import { Clock, Tag, ArrowRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import ArticleModal from "@/components/article-modal";
 import type { DeepDiveArticle } from "@shared/schema";
 
 export default function DeepDiveSection() {
+  const [selectedArticle, setSelectedArticle] = useState<DeepDiveArticle | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   const { data: articles, isLoading } = useQuery<DeepDiveArticle[]>({
     queryKey: ["/api/deep-dive-articles/featured"],
   });
+
+  const handleArticleClick = (article: DeepDiveArticle) => {
+    setSelectedArticle(article);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedArticle(null);
+  };
 
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
@@ -20,12 +35,6 @@ export default function DeepDiveSection() {
     return colors[category] || "bg-secondary text-secondary-foreground border-border";
   };
 
-  const handleInternalArticleClick = (article: DeepDiveArticle) => {
-    // For articles without external URL, we could implement a modal or internal page
-    // For now, we'll show a placeholder message
-    console.log('Internal article view not yet implemented for:', article.title);
-    // TODO: Implement internal article viewer
-  };
 
   const formatDate = (date: string | Date) => {
     return new Date(date).toLocaleDateString("en-US", {
@@ -75,152 +84,73 @@ export default function DeepDiveSection() {
             </div>
           ) : articles && articles.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {articles.map((article) => {
-                // For external URLs, render as anchor element
-                if (article.externalUrl) {
-                  return (
-                    <a
-                      key={article.id}
-                      href={article.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-card rounded-lg p-6 border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-lg cursor-pointer group block"
-                      data-testid={`deep-dive-article-${article.id}`}
-                    >
-                      <div className="space-y-4">
-                        {/* Category and Read Time */}
-                        <div className="flex items-center justify-between">
-                          <span 
-                            className={`px-3 py-1 rounded-full text-xs font-medium border ${getCategoryColor(article.category)}`}
-                            data-testid={`article-category-${article.id}`}
-                          >
-                            {article.category}
-                          </span>
-                          <div className="flex items-center text-muted-foreground text-sm">
-                            <Clock className="w-4 h-4 mr-1" />
-                            <span data-testid={`article-read-time-${article.id}`}>{article.readTime}</span>
-                          </div>
-                        </div>
-
-                        {/* Title */}
-                        <h3 className="text-xl font-bold group-hover:text-primary transition-colors leading-tight" data-testid={`article-title-${article.id}`}>
-                          {article.title}
-                        </h3>
-
-                        {/* Description */}
-                        <p className="text-muted-foreground leading-relaxed line-clamp-3" data-testid={`article-description-${article.id}`}>
-                          {article.description}
-                        </p>
-
-                        {/* Tags */}
-                        {article.tags && article.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-2" data-testid={`article-tags-${article.id}`}>
-                            {article.tags.slice(0, 3).map((tag, index) => (
-                              <div key={index} className="flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
-                                <Tag className="w-3 h-3" />
-                                {tag}
-                              </div>
-                            ))}
-                            {article.tags.length > 3 && (
-                              <div className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
-                                +{article.tags.length - 3} more
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Footer */}
-                        <div className="flex items-center justify-between pt-4 border-t border-border">
-                          <span className="text-sm text-muted-foreground" data-testid={`article-date-${article.id}`}>
-                            {formatDate(article.publishedAt)}
-                          </span>
-                          <Button 
-                            size="sm" 
-                            variant="ghost" 
-                            className="group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-                            data-testid={`article-read-button-${article.id}`}
-                            asChild
-                          >
-                            <span>
-                              Read Analysis
-                              <ExternalLink className="w-4 h-4 ml-2" />
-                            </span>
-                          </Button>
-                        </div>
-                      </div>
-                    </a>
-                  );
-                }
-
-                // For internal articles, render as div with click handler
-                return (
-                  <div
-                    key={article.id}
-                    className="bg-card rounded-lg p-6 border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-lg cursor-pointer group"
-                    onClick={() => handleInternalArticleClick(article)}
-                    data-testid={`deep-dive-article-${article.id}`}
-                  >
-                    <div className="space-y-4">
-                      {/* Category and Read Time */}
-                      <div className="flex items-center justify-between">
-                        <span 
-                          className={`px-3 py-1 rounded-full text-xs font-medium border ${getCategoryColor(article.category)}`}
-                          data-testid={`article-category-${article.id}`}
-                        >
-                          {article.category}
-                        </span>
-                        <div className="flex items-center text-muted-foreground text-sm">
-                          <Clock className="w-4 h-4 mr-1" />
-                          <span data-testid={`article-read-time-${article.id}`}>{article.readTime}</span>
-                        </div>
-                      </div>
-
-                      {/* Title */}
-                      <h3 className="text-xl font-bold group-hover:text-primary transition-colors leading-tight" data-testid={`article-title-${article.id}`}>
-                        {article.title}
-                      </h3>
-
-                      {/* Description */}
-                      <p className="text-muted-foreground leading-relaxed line-clamp-3" data-testid={`article-description-${article.id}`}>
-                        {article.description}
-                      </p>
-
-                      {/* Tags */}
-                      {article.tags && article.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-2" data-testid={`article-tags-${article.id}`}>
-                          {article.tags.slice(0, 3).map((tag, index) => (
-                            <div key={index} className="flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
-                              <Tag className="w-3 h-3" />
-                              {tag}
-                            </div>
-                          ))}
-                          {article.tags.length > 3 && (
-                            <div className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
-                              +{article.tags.length - 3} more
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Footer */}
-                      <div className="flex items-center justify-between pt-4 border-t border-border">
-                        <span className="text-sm text-muted-foreground" data-testid={`article-date-${article.id}`}>
-                          {formatDate(article.publishedAt)}
-                        </span>
-                        <Button 
-                          size="sm" 
-                          variant="ghost" 
-                          className="group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
-                          data-testid={`article-read-button-${article.id}`}
-                        >
-                          Read Analysis
-                          <ArrowRight className="w-4 h-4 ml-2" />
-                        </Button>
+              {articles.map((article) => (
+                <div
+                  key={article.id}
+                  className="bg-card rounded-lg p-6 border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-lg cursor-pointer group"
+                  onClick={() => handleArticleClick(article)}
+                  data-testid={`deep-dive-article-${article.id}`}
+                >
+                  <div className="space-y-4">
+                    {/* Category and Read Time */}
+                    <div className="flex items-center justify-between">
+                      <span 
+                        className={`px-3 py-1 rounded-full text-xs font-medium border ${getCategoryColor(article.category)}`}
+                        data-testid={`article-category-${article.id}`}
+                      >
+                        {article.category}
+                      </span>
+                      <div className="flex items-center text-muted-foreground text-sm">
+                        <Clock className="w-4 h-4 mr-1" />
+                        <span data-testid={`article-read-time-${article.id}`}>{article.readTime}</span>
                       </div>
                     </div>
+
+                    {/* Title */}
+                    <h3 className="text-xl font-bold group-hover:text-primary transition-colors leading-tight" data-testid={`article-title-${article.id}`}>
+                      {article.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="text-muted-foreground leading-relaxed line-clamp-3" data-testid={`article-description-${article.id}`}>
+                      {article.description}
+                    </p>
+
+                    {/* Tags */}
+                    {article.tags && article.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-2" data-testid={`article-tags-${article.id}`}>
+                        {article.tags.slice(0, 3).map((tag, index) => (
+                          <div key={index} className="flex items-center gap-1 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
+                            <Tag className="w-3 h-3" />
+                            {tag}
+                          </div>
+                        ))}
+                        {article.tags.length > 3 && (
+                          <div className="text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded">
+                            +{article.tags.length - 3} more
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Footer */}
+                    <div className="flex items-center justify-between pt-4 border-t border-border">
+                      <span className="text-sm text-muted-foreground" data-testid={`article-date-${article.id}`}>
+                        {formatDate(article.publishedAt)}
+                      </span>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                        data-testid={`article-read-button-${article.id}`}
+                      >
+                        Read Analysis
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           ) : (
             <div className="text-center py-12">
@@ -230,6 +160,13 @@ export default function DeepDiveSection() {
             </div>
           )}
         </div>
+
+        {/* Article Modal */}
+        <ArticleModal
+          article={selectedArticle}
+          isOpen={isModalOpen}
+          onClose={handleCloseModal}
+        />
       </div>
     </section>
   );
