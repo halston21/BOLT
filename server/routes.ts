@@ -1,8 +1,18 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertNewsletterSchema, insertBookSchema, insertVideoSchema, insertNewsletterArticleSchema } from "@shared/schema";
+import { insertNewsletterSchema, insertBookSchema, insertVideoSchema, insertNewsletterArticleSchema, insertDeepDiveArticleSchema, loginSchema } from "@shared/schema";
 import { z } from "zod";
+import bcrypt from "bcrypt";
+
+// Middleware to check if user is authenticated
+function requireAuth(req: any, res: any, next: any) {
+  if (req.session && req.session.userId) {
+    return next();
+  } else {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
@@ -1351,6 +1361,130 @@ As the banking system adapts to digital-age realities, institutions that underst
     } catch (error) {
       console.error("Error fetching featured deep dive articles:", error);
       res.status(500).json({ message: "Failed to fetch featured deep dive articles" });
+    }
+  });
+
+  // Authentication routes
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = loginSchema.parse(req.body);
+      
+      const user = await storage.getUserByUsername(username);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      // Set session
+      (req.session as any).userId = user.id;
+      (req.session as any).username = user.username;
+      
+      res.json({ 
+        user: { 
+          id: user.id, 
+          username: user.username 
+        } 
+      });
+    } catch (error) {
+      console.error("Login error:", error);
+      res.status(400).json({ message: "Invalid request" });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session?.destroy((err) => {
+      if (err) {
+        console.error("Logout error:", err);
+        return res.status(500).json({ message: "Failed to logout" });
+      }
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+
+  app.get("/api/auth/me", requireAuth, async (req, res) => {
+    try {
+      const userId = (req.session as any).userId;
+      const user = await storage.getUserByUsername((req.session as any).username);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json({ 
+        user: { 
+          id: user.id, 
+          username: user.username 
+        } 
+      });
+    } catch (error) {
+      console.error("Get me error:", error);
+      res.status(500).json({ message: "Failed to get user" });
+    }
+  });
+
+  // Admin deep dive articles routes
+  app.get("/api/admin/deep-dive-articles", requireAuth, async (req, res) => {
+    try {
+      const articles = await storage.getAllDeepDiveArticlesAdmin();
+      res.json(articles);
+    } catch (error) {
+      console.error("Error fetching admin deep dive articles:", error);
+      res.status(500).json({ message: "Failed to fetch articles" });
+    }
+  });
+
+  app.get("/api/admin/deep-dive-articles/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const article = await storage.getDeepDiveArticleById(id);
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      res.json(article);
+    } catch (error) {
+      console.error("Error fetching deep dive article:", error);
+      res.status(500).json({ message: "Failed to fetch article" });
+    }
+  });
+
+  app.post("/api/admin/deep-dive-articles", requireAuth, async (req, res) => {
+    try {
+      const articleData = insertDeepDiveArticleSchema.parse(req.body);
+      const article = await storage.createDeepDiveArticle(articleData);
+      res.json(article);
+    } catch (error) {
+      console.error("Error creating deep dive article:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid article data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create article" });
+    }
+  });
+
+  app.patch("/api/admin/deep-dive-articles/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      // Validate the updates (partial validation)
+      const article = await storage.updateDeepDiveArticle(id, updates);
+      res.json(article);
+    } catch (error) {
+      console.error("Error updating deep dive article:", error);
+      res.status(500).json({ message: "Failed to update article" });
+    }
+  });
+
+  app.delete("/api/admin/deep-dive-articles/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteDeepDiveArticle(id);
+      res.json({ message: "Article deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting deep dive article:", error);
+      res.status(500).json({ message: "Failed to delete article" });
     }
   });
 
