@@ -102,6 +102,7 @@ export const deepDiveArticles = pgTable("deep_dive_articles", {
   readTime: text("read_time").notNull(), // e.g., "15 min read"
   externalUrl: text("external_url"), // Link to external article if not hosting content
   featured: boolean("featured").default(false).notNull(),
+  isPublished: boolean("is_published").default(true).notNull(),
   publishedAt: timestamp("published_at").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -154,9 +155,19 @@ export const insertDeepDiveArticleSchema = createInsertSchema(deepDiveArticles).
   createdAt: true,
 });
 
+// Auth schemas
+export const loginSchema = z.object({
+  username: z.string().min(1, "Username is required"),
+  password: z.string().min(1, "Password is required"),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
-export type InsertUser = z.infer<typeof insertNewsletterSchema>;
+export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Newsletter = typeof newsletters.$inferSelect;
 export type InsertNewsletter = z.infer<typeof insertNewsletterSchema>;
 export type Book = typeof books.$inferSelect;

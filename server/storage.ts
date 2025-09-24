@@ -8,6 +8,7 @@ import {
   historicalData,
   newsletterArticles,
   deepDiveArticles,
+  users,
   type Newsletter, 
   type InsertNewsletter,
   type Book,
@@ -25,10 +26,12 @@ import {
   type NewsletterArticle,
   type InsertNewsletterArticle,
   type DeepDiveArticle,
-  type InsertDeepDiveArticle
+  type InsertDeepDiveArticle,
+  type User,
+  type InsertUser
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, sql, and, gte } from "drizzle-orm";
+import { eq, desc, sql, and, gte, lte } from "drizzle-orm";
 
 export interface IStorage {
   // Newsletter methods
@@ -68,6 +71,16 @@ export interface IStorage {
   getAllDeepDiveArticles(): Promise<DeepDiveArticle[]>;
   getFeaturedDeepDiveArticles(): Promise<DeepDiveArticle[]>;
   createDeepDiveArticle(article: InsertDeepDiveArticle): Promise<DeepDiveArticle>;
+  
+  // User methods
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Admin deep dive articles methods
+  getDeepDiveArticleById(id: string): Promise<DeepDiveArticle | undefined>;
+  getAllDeepDiveArticlesAdmin(): Promise<DeepDiveArticle[]>;
+  updateDeepDiveArticle(id: string, article: Partial<InsertDeepDiveArticle>): Promise<DeepDiveArticle>;
+  deleteDeepDiveArticle(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -234,17 +247,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllDeepDiveArticles(): Promise<DeepDiveArticle[]> {
+    const now = new Date();
     return await db
       .select()
       .from(deepDiveArticles)
+      .where(and(
+        eq(deepDiveArticles.isPublished, true),
+        lte(deepDiveArticles.publishedAt, now)
+      ))
       .orderBy(desc(deepDiveArticles.publishedAt));
   }
 
   async getFeaturedDeepDiveArticles(): Promise<DeepDiveArticle[]> {
+    const now = new Date();
     return await db
       .select()
       .from(deepDiveArticles)
-      .where(eq(deepDiveArticles.featured, true))
+      .where(and(
+        eq(deepDiveArticles.featured, true),
+        eq(deepDiveArticles.isPublished, true),
+        lte(deepDiveArticles.publishedAt, now)
+      ))
       .orderBy(desc(deepDiveArticles.publishedAt))
       .limit(6);
   }
@@ -255,6 +278,56 @@ export class DatabaseStorage implements IStorage {
       .values(article)
       .returning();
     return result;
+  }
+
+  // User methods
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [result] = await db
+      .select()
+      .from(users)
+      .where(eq(users.username, username))
+      .limit(1);
+    return result || undefined;
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const [result] = await db
+      .insert(users)
+      .values(user)
+      .returning();
+    return result;
+  }
+
+  // Admin deep dive articles methods
+  async getDeepDiveArticleById(id: string): Promise<DeepDiveArticle | undefined> {
+    const [result] = await db
+      .select()
+      .from(deepDiveArticles)
+      .where(eq(deepDiveArticles.id, id))
+      .limit(1);
+    return result || undefined;
+  }
+
+  async getAllDeepDiveArticlesAdmin(): Promise<DeepDiveArticle[]> {
+    return await db
+      .select()
+      .from(deepDiveArticles)
+      .orderBy(desc(deepDiveArticles.createdAt));
+  }
+
+  async updateDeepDiveArticle(id: string, article: Partial<InsertDeepDiveArticle>): Promise<DeepDiveArticle> {
+    const [result] = await db
+      .update(deepDiveArticles)
+      .set(article)
+      .where(eq(deepDiveArticles.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteDeepDiveArticle(id: string): Promise<void> {
+    await db
+      .delete(deepDiveArticles)
+      .where(eq(deepDiveArticles.id, id));
   }
 }
 
