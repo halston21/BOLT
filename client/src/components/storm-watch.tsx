@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Cloud, Zap, Clock, ChevronDown } from "lucide-react";
+import { Cloud, Clock, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import ArticleModal from "@/components/article-modal";
+import LightningLogo from "./lightning-logo";
 import type { DeepDiveArticle } from "@shared/schema";
 
 export default function StormWatch() {
@@ -58,7 +59,7 @@ export default function StormWatch() {
             data-testid="storm-watch-trigger"
           >
             <div className="flex items-center space-x-1">
-              <Zap className="w-4 h-4" />
+              <LightningLogo className="w-4 h-4" />
               <Cloud className="w-4 h-4 -ml-1" />
             </div>
             <span className="font-medium">Storm Watch</span>
@@ -73,7 +74,7 @@ export default function StormWatch() {
           <div className="p-4 border-b border-border">
             <div className="flex items-center space-x-2 mb-2">
               <div className="flex items-center space-x-1">
-                <Zap className="w-5 h-5 text-orange-500" />
+                <LightningLogo className="w-5 h-5" />
                 <Cloud className="w-5 h-5 text-primary -ml-1" />
               </div>
               <h3 className="font-bold text-lg">Storm Watch</h3>
