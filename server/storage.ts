@@ -7,6 +7,7 @@ import {
   correlations,
   historicalData,
   newsletterArticles,
+  deepDiveArticles,
   type Newsletter, 
   type InsertNewsletter,
   type Book,
@@ -22,7 +23,9 @@ import {
   type HistoricalData,
   type InsertHistoricalData,
   type NewsletterArticle,
-  type InsertNewsletterArticle
+  type InsertNewsletterArticle,
+  type DeepDiveArticle,
+  type InsertDeepDiveArticle
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, gte } from "drizzle-orm";
@@ -60,6 +63,11 @@ export interface IStorage {
   getAllNewsletterArticles(): Promise<NewsletterArticle[]>;
   getFeaturedNewsletterArticles(): Promise<NewsletterArticle[]>;
   createNewsletterArticle(article: InsertNewsletterArticle): Promise<NewsletterArticle>;
+  
+  // Deep dive articles methods
+  getAllDeepDiveArticles(): Promise<DeepDiveArticle[]>;
+  getFeaturedDeepDiveArticles(): Promise<DeepDiveArticle[]>;
+  createDeepDiveArticle(article: InsertDeepDiveArticle): Promise<DeepDiveArticle>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -220,6 +228,30 @@ export class DatabaseStorage implements IStorage {
   async createNewsletterArticle(article: InsertNewsletterArticle): Promise<NewsletterArticle> {
     const [result] = await db
       .insert(newsletterArticles)
+      .values(article)
+      .returning();
+    return result;
+  }
+
+  async getAllDeepDiveArticles(): Promise<DeepDiveArticle[]> {
+    return await db
+      .select()
+      .from(deepDiveArticles)
+      .orderBy(desc(deepDiveArticles.publishedAt));
+  }
+
+  async getFeaturedDeepDiveArticles(): Promise<DeepDiveArticle[]> {
+    return await db
+      .select()
+      .from(deepDiveArticles)
+      .where(eq(deepDiveArticles.featured, true))
+      .orderBy(desc(deepDiveArticles.publishedAt))
+      .limit(6);
+  }
+
+  async createDeepDiveArticle(article: InsertDeepDiveArticle): Promise<DeepDiveArticle> {
+    const [result] = await db
+      .insert(deepDiveArticles)
       .values(article)
       .returning();
     return result;
