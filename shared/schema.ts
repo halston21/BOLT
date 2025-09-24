@@ -92,6 +92,20 @@ export const newsletterArticles = pgTable("newsletter_articles", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const deepDiveArticles = pgTable("deep_dive_articles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  content: text("content"), // Full article content (optional if external URL provided)
+  category: text("category").notNull(), // e.g., "Geopolitics", "Macro Economics", "Legislation"
+  tags: text("tags").array(), // e.g., ["GENIUS Act", "Federal Reserve", "Bitcoin"]
+  readTime: text("read_time").notNull(), // e.g., "15 min read"
+  externalUrl: text("external_url"), // Link to external article if not hosting content
+  featured: boolean("featured").default(false).notNull(),
+  publishedAt: timestamp("published_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertNewsletterSchema = createInsertSchema(newsletters).omit({
   id: true,
@@ -135,6 +149,11 @@ export const insertNewsletterArticleSchema = createInsertSchema(newsletterArticl
   createdAt: true,
 });
 
+export const insertDeepDiveArticleSchema = createInsertSchema(deepDiveArticles).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertNewsletterSchema>;
@@ -154,3 +173,5 @@ export type HistoricalData = typeof historicalData.$inferSelect;
 export type InsertHistoricalData = z.infer<typeof insertHistoricalDataSchema>;
 export type NewsletterArticle = typeof newsletterArticles.$inferSelect;
 export type InsertNewsletterArticle = z.infer<typeof insertNewsletterArticleSchema>;
+export type DeepDiveArticle = typeof deepDiveArticles.$inferSelect;
+export type InsertDeepDiveArticle = z.infer<typeof insertDeepDiveArticleSchema>;
