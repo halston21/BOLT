@@ -5,6 +5,14 @@ import { insertNewsletterSchema, insertBookSchema, insertVideoSchema, insertNews
 import { z } from "zod";
 import bcrypt from "bcrypt";
 
+// Extend Express Request type for sessions
+declare module "express-session" {
+  interface SessionData {
+    userId?: string;
+    username?: string;
+  }
+}
+
 // Middleware to check if user is authenticated
 function requireAuth(req: any, res: any, next: any) {
   if (req.session && req.session.userId) {
@@ -14,7 +22,28 @@ function requireAuth(req: any, res: any, next: any) {
   }
 }
 
+async function initializeAdmin() {
+  try {
+    // Check if admin user exists
+    const existingAdmin = await storage.getUserByUsername("admin");
+    if (!existingAdmin) {
+      // Create default admin user with hashed password
+      const hashedPassword = await bcrypt.hash("admin123", 10);
+      await storage.createUser({
+        username: "admin",
+        password: hashedPassword,
+      });
+      console.log("Created default admin user: admin / admin123");
+    }
+  } catch (error) {
+    console.error("Error initializing admin user:", error);
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Initialize admin user on startup
+  await initializeAdmin();
   
   // Bitcoin data endpoint
   app.get("/api/bitcoin", async (req, res) => {
@@ -1396,7 +1425,7 @@ As the banking system adapts to digital-age realities, institutions that underst
   });
 
   app.post("/api/auth/logout", (req, res) => {
-    req.session?.destroy((err) => {
+    req.session?.destroy((err: any) => {
       if (err) {
         console.error("Logout error:", err);
         return res.status(500).json({ message: "Failed to logout" });
