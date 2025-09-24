@@ -81,6 +81,12 @@ export interface IStorage {
   getAllDeepDiveArticlesAdmin(): Promise<DeepDiveArticle[]>;
   updateDeepDiveArticle(id: string, article: Partial<InsertDeepDiveArticle>): Promise<DeepDiveArticle>;
   deleteDeepDiveArticle(id: string): Promise<void>;
+  
+  // Admin newsletter articles methods
+  getNewsletterArticleById(id: string): Promise<NewsletterArticle | undefined>;
+  getAllNewsletterArticlesAdmin(): Promise<NewsletterArticle[]>;
+  updateNewsletterArticle(id: string, article: Partial<InsertNewsletterArticle>): Promise<NewsletterArticle>;
+  deleteNewsletterArticle(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -328,6 +334,38 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(deepDiveArticles)
       .where(eq(deepDiveArticles.id, id));
+  }
+
+  // Admin newsletter articles methods
+  async getNewsletterArticleById(id: string): Promise<NewsletterArticle | undefined> {
+    const [result] = await db
+      .select()
+      .from(newsletterArticles)
+      .where(eq(newsletterArticles.id, id))
+      .limit(1);
+    return result || undefined;
+  }
+
+  async getAllNewsletterArticlesAdmin(): Promise<NewsletterArticle[]> {
+    return await db
+      .select()
+      .from(newsletterArticles)
+      .orderBy(desc(newsletterArticles.createdAt));
+  }
+
+  async updateNewsletterArticle(id: string, article: Partial<InsertNewsletterArticle>): Promise<NewsletterArticle> {
+    const [result] = await db
+      .update(newsletterArticles)
+      .set(article)
+      .where(eq(newsletterArticles.id, id))
+      .returning();
+    return result;
+  }
+
+  async deleteNewsletterArticle(id: string): Promise<void> {
+    await db
+      .delete(newsletterArticles)
+      .where(eq(newsletterArticles.id, id));
   }
 }
 
