@@ -132,42 +132,131 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (metrics.length === 0) {
         const defaultMetrics = [
           // Traditional Market Indices
-          { name: "S&P 500", value: "4,567.80", change: "+0.75%", changeType: "positive", unit: "", frequency: "live" },
-          { name: "Nasdaq", value: "14,234.56", change: "+1.12%", changeType: "positive", unit: "", frequency: "live" },
-          { name: "Dow Jones", value: "34,892.45", change: "+0.54%", changeType: "positive", unit: "", frequency: "live" },
-          { name: "Russell 2000", value: "1,987.34", change: "-0.23%", changeType: "negative", unit: "", frequency: "live" },
-          
-          // Volatility & Risk
-          { name: "VIX", value: "15.67", change: "-1.23%", changeType: "positive", unit: "", frequency: "live" },
-          { name: "BTC Fear & Greed", value: "62", change: "+5", changeType: "negative", unit: "", frequency: "daily" },
+          { 
+            name: "S&P 500", 
+            value: "4,567.80", 
+            change: "+0.75%", 
+            changeType: "positive", 
+            unit: "", 
+            frequency: "live",
+            lens: "Risk",
+            btcExplanation: "When stocks rally on risk appetite, institutional flows often extend to Bitcoin",
+            btcWhenUp: "BTC typically follows as 'risk-on' sentiment drives speculation",
+            btcWhenDown: "BTC often falls harder during stock crashes due to liquidity crunches",
+            sources: ["30-day correlation typically +0.4 to +0.7"]
+          },
+          { 
+            name: "Nasdaq", 
+            value: "14,234.56", 
+            change: "+1.12%", 
+            changeType: "positive", 
+            unit: "", 
+            frequency: "live",
+            lens: "Risk",
+            btcExplanation: "Tech-heavy index closely correlated with Bitcoin due to tech/innovation narrative",
+            btcWhenUp: "BTC often outperforms when tech stocks lead markets higher",
+            btcWhenDown: "BTC typically underperforms when tech selloffs accelerate",
+            sources: ["Historical correlation stronger than S&P 500"]
+          },
+          { 
+            name: "VIX", 
+            value: "15.67", 
+            change: "-1.23%", 
+            changeType: "positive", 
+            unit: "", 
+            frequency: "live",
+            lens: "Risk",
+            btcExplanation: "Fear gauge - high volatility drives flight to both cash AND alternative stores of value",
+            btcWhenUp: "BTC often volatile as uncertainty increases, but can benefit from dollar debasement fears",
+            btcWhenDown: "BTC typically rallies as markets calm and risk appetite returns",
+            sources: ["VIX above 30 often coincides with BTC volatility spikes"]
+          },
           
           // Currency & Dollar Strength
-          { name: "DXY Index", value: "103.45", change: "+0.12%", changeType: "negative", unit: "", frequency: "live" },
-          { name: "EUR/USD", value: "1.0876", change: "-0.08%", changeType: "negative", unit: "", frequency: "live" },
-          { name: "GBP/USD", value: "1.2734", change: "+0.15%", changeType: "positive", unit: "", frequency: "live" },
-          { name: "JPY/USD", value: "148.92", change: "+0.23%", changeType: "negative", unit: "", frequency: "live" },
+          { 
+            name: "DXY Index", 
+            value: "103.45", 
+            change: "+0.12%", 
+            changeType: "negative", 
+            unit: "", 
+            frequency: "live",
+            lens: "Liquidity",
+            btcExplanation: "Strong dollar drains global liquidity, making all risk assets more expensive for foreign investors",
+            btcWhenUp: "BTC typically falls as strong dollar creates headwinds for all commodities/alternatives",
+            btcWhenDown: "BTC often rallies on dollar weakness as global liquidity increases",
+            sources: ["Historically negative correlation -0.3 to -0.7"]
+          },
           
           // Commodities
-          { name: "Gold Price", value: "$2,067", change: "+0.45%", changeType: "positive", unit: "$", frequency: "live" },
-          { name: "Silver Price", value: "$24.78", change: "+0.67%", changeType: "positive", unit: "$", frequency: "live" },
-          { name: "Oil (WTI)", value: "$78.92", change: "-1.67%", changeType: "negative", unit: "$", frequency: "live" },
-          { name: "Oil (Brent)", value: "$83.45", change: "-1.45%", changeType: "negative", unit: "$", frequency: "live" },
-          { name: "Copper", value: "$8,456", change: "-0.34%", changeType: "negative", unit: "$", frequency: "live" },
+          { 
+            name: "Gold Price", 
+            value: "$2,067", 
+            change: "+0.45%", 
+            changeType: "positive", 
+            unit: "$", 
+            frequency: "live",
+            lens: "Inflation",
+            btcExplanation: "Traditional store of value - when gold rises, it validates Bitcoin's 'digital gold' narrative",
+            btcWhenUp: "BTC often follows gold when driven by inflation/debasement fears",
+            btcWhenDown: "BTC may diverge if gold falls due to deflation vs. tech adoption themes",
+            sources: ["Correlation varies by regime: +0.5 during inflation scares, near 0 otherwise"]
+          },
+          { 
+            name: "Oil (WTI)", 
+            value: "$78.92", 
+            change: "-1.67%", 
+            changeType: "negative", 
+            unit: "$", 
+            frequency: "live",
+            lens: "Inflation",
+            btcExplanation: "Energy prices drive inflation expectations, affecting Bitcoin's inflation hedge narrative",
+            btcWhenUp: "BTC can benefit as an inflation hedge when oil drives broader price increases",
+            btcWhenDown: "BTC may fall short-term due to deflationary pressures, but mining costs decrease",
+            sources: ["Oil supply shocks historically boost store-of-value assets"]
+          },
           
           // Interest Rates & Bonds
-          { name: "Fed Funds Rate", value: "5.25%", change: "Unchanged", changeType: "neutral", unit: "%", frequency: "meeting" },
-          { name: "Fed Funds Futures", value: "4.85%", change: "-0.15%", changeType: "positive", unit: "%", frequency: "live" },
-          { name: "10Y Treasury", value: "4.47%", change: "-0.03%", changeType: "positive", unit: "%", frequency: "live" },
-          { name: "2Y Treasury", value: "4.92%", change: "-0.05%", changeType: "positive", unit: "%", frequency: "live" },
-          { name: "30Y Treasury", value: "4.61%", change: "-0.02%", changeType: "positive", unit: "%", frequency: "live" },
-          { name: "10Y-2Y Spread", value: "-45 bps", change: "+2 bps", changeType: "positive", unit: "bps", frequency: "live" },
-          { name: "Int'l Bond Spreads", value: "+67 bps", change: "+3 bps", changeType: "negative", unit: "bps", frequency: "live" },
+          { 
+            name: "Fed Funds Rate", 
+            value: "5.25%", 
+            change: "Unchanged", 
+            changeType: "neutral", 
+            unit: "%", 
+            frequency: "meeting",
+            lens: "Liquidity",
+            btcExplanation: "Higher rates make money expensive, reducing speculative appetite for Bitcoin",
+            btcWhenUp: "BTC typically underperforms as higher yields compete with non-yielding assets",
+            btcWhenDown: "BTC often rallies on rate cut expectations as liquidity conditions improve",
+            sources: ["Fed pivot expectations major driver of BTC cycles"]
+          },
+          { 
+            name: "10Y Treasury", 
+            value: "4.47%", 
+            change: "-0.03%", 
+            changeType: "positive", 
+            unit: "%", 
+            frequency: "live",
+            lens: "Liquidity",
+            btcExplanation: "Benchmark risk-free rate - higher yields make Bitcoin's risk/reward less attractive",
+            btcWhenUp: "BTC faces headwinds as fixed income becomes more competitive",
+            btcWhenDown: "BTC benefits as lower yields force investors toward risk assets",
+            sources: ["Real yields (adjusted for inflation) most important for BTC"]
+          },
           
           // Economic Indicators
-          { name: "CPI (YoY)", value: "3.2%", change: "+0.1%", changeType: "negative", unit: "%", frequency: "monthly" },
-          { name: "PPI (YoY)", value: "2.4%", change: "-0.2%", changeType: "positive", unit: "%", frequency: "monthly" },
-          { name: "Employment Rate", value: "3.7%", change: "-0.1%", changeType: "positive", unit: "%", frequency: "monthly" },
-          { name: "Global M2", value: "$87.2T", change: "+2.1%", changeType: "negative", unit: "$", frequency: "quarterly" },
+          { 
+            name: "CPI (YoY)", 
+            value: "3.2%", 
+            change: "+0.1%", 
+            changeType: "negative", 
+            unit: "%", 
+            frequency: "monthly",
+            lens: "Inflation",
+            btcExplanation: "Core inflation measure - rising prices validate Bitcoin's fixed supply proposition",
+            btcWhenUp: "BTC often rallies as investors seek inflation protection beyond traditional assets",
+            btcWhenDown: "BTC may underperform if deflation fears outweigh store-of-value appeal",
+            sources: ["BTC correlation with CPI varies by market regime and Fed response"]
+          }
         ];
         
         for (const metric of defaultMetrics) {

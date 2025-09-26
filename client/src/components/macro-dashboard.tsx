@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, TrendingDown, ChevronDown, ChevronUp } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { TrendingUp, TrendingDown, ChevronDown, ChevronUp, Lightbulb } from "lucide-react";
 import type { MacroMetric, Correlation } from "@shared/schema";
 
 export default function MacroDashboard() {
@@ -41,52 +43,6 @@ export default function MacroDashboard() {
     return "text-yellow-400";
   };
 
-  const getMetricExplanation = (name: string): string => {
-    const explanations: { [key: string]: string } = {
-      // Stock Indices
-      "S&P 500": "When stocks rise, risk appetite increases, often boosting Bitcoin as investors seek higher returns",
-      "SPX": "When stocks rise, risk appetite increases, often boosting Bitcoin as investors seek higher returns", 
-      "NASDAQ": "Tech-heavy index closely tied to Bitcoin; when tech stocks rally, crypto typically follows",
-      "VIX": "Fear gauge - high volatility often drives investors to both cash and Bitcoin as alternative stores of value",
-      "Dow Jones": "Traditional market health indicator; strong performance can signal institutional confidence in risk assets",
-      "Russell 2000": "Small-cap performance reflects broader risk appetite that extends to Bitcoin",
-      
-      // Precious Metals & Commodities
-      "Gold": "Traditional store of value - when gold rises, it validates Bitcoin's digital gold narrative",
-      "Silver": "Industrial metal that tracks inflation fears, correlating with Bitcoin's hedge properties",
-      "Oil": "Energy prices drive inflation expectations; higher oil can make Bitcoin attractive as an inflation hedge",
-      "WTI Crude": "Energy costs impact mining profitability and overall inflation, affecting Bitcoin demand",
-      "Brent Crude": "Global oil benchmark affecting worldwide inflation and Bitcoin mining economics",
-      
-      // Treasury & Interest Rates  
-      "10Y Treasury": "Bond yields compete with Bitcoin for investment capital; rising yields can pressure crypto prices",
-      "2Y Treasury": "Short-term rates signal Fed policy direction, impacting Bitcoin's appeal as a monetary alternative",
-      "10Y-2Y Spread": "Yield curve shape predicts economic cycles; inversions often drive alternative asset demand",
-      "30Y Treasury": "Long-term rates affect Bitcoin's valuation relative to traditional long-term investments",
-      "Treasury Yield": "Government bond returns compete directly with Bitcoin's potential returns",
-      
-      // Currency & Inflation
-      "DXY": "Dollar strength makes Bitcoin more expensive globally and reduces demand from international buyers",
-      "CPI": "Consumer prices directly measure the inflation that Bitcoin aims to hedge against",
-      "Core CPI": "Underlying inflation trends without volatile items; persistent rises validate Bitcoin's monetary policy critique",
-      "PPI": "Producer prices lead consumer prices; rising PPI suggests future inflation that benefits hard assets",
-      
-      // Default fallback
-      "default": "Economic indicator that influences market sentiment and capital flows affecting Bitcoin adoption"
-    };
-
-    // Check for exact match first
-    if (explanations[name]) return explanations[name];
-    
-    // Check for partial matches
-    for (const [key, explanation] of Object.entries(explanations)) {
-      if (name.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(name.toLowerCase())) {
-        return explanation;
-      }
-    }
-    
-    return explanations["default"];
-  };
 
   return (
     <section id="dashboard" className="py-16 md:py-24 bg-background" data-testid="macro-dashboard">
@@ -149,9 +105,16 @@ export default function MacroDashboard() {
                     <h3 className="text-lg font-semibold" data-testid="metric-name">
                       {metric.name}
                     </h3>
-                    <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded" data-testid="metric-frequency">
-                      {metric.frequency}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {metric.lens && (
+                        <Badge variant="outline" className="text-xs" data-testid="metric-lens">
+                          {metric.lens}
+                        </Badge>
+                      )}
+                      <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded" data-testid="metric-frequency">
+                        {metric.frequency}
+                      </span>
+                    </div>
                   </div>
                   <div className="text-3xl font-mono font-bold mb-2" data-testid="metric-value">
                     {metric.value}
@@ -161,9 +124,46 @@ export default function MacroDashboard() {
                       {metric.change}
                     </div>
                   )}
-                  <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3" data-testid="metric-explanation">
-                    {getMetricExplanation(metric.name)}
-                  </div>
+                  
+                  {/* Bitcoin Lens Section */}
+                  {metric.btcExplanation && (
+                    <Collapsible className="border-t border-border pt-3">
+                      <CollapsibleTrigger className="flex items-center justify-between w-full text-left p-0 hover:bg-transparent" data-testid="btc-explanation-trigger">
+                        <div className="flex items-center gap-2">
+                          <Lightbulb className="w-4 h-4 text-primary" />
+                          <span className="text-sm font-medium text-primary">Why BTC?</span>
+                        </div>
+                        <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform duration-200 data-[state=open]:rotate-180" />
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="space-y-3 pt-3" data-testid="btc-explanation-content">
+                        <div className="text-xs text-muted-foreground leading-relaxed">
+                          <strong>How it affects Bitcoin:</strong> {metric.btcExplanation}
+                        </div>
+                        {metric.btcWhenUp && (
+                          <div className="text-xs text-muted-foreground leading-relaxed">
+                            <strong>↗ When {metric.name} rises:</strong> {metric.btcWhenUp}
+                          </div>
+                        )}
+                        {metric.btcWhenDown && (
+                          <div className="text-xs text-muted-foreground leading-relaxed">
+                            <strong>↘ When {metric.name} falls:</strong> {metric.btcWhenDown}
+                          </div>
+                        )}
+                        {metric.sources && metric.sources.length > 0 && (
+                          <div className="text-xs text-muted-foreground leading-relaxed">
+                            <strong>Note:</strong> {metric.sources.join(", ")}
+                          </div>
+                        )}
+                      </CollapsibleContent>
+                    </Collapsible>
+                  )}
+                  
+                  {/* Fallback to simple explanation if no Bitcoin lens data */}
+                  {!metric.btcExplanation && (
+                    <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3" data-testid="metric-explanation">
+                      Track this metric to understand its relationship with Bitcoin and broader market sentiment.
+                    </div>
+                  )}
                 </div>
               ))
           ) : (
@@ -227,9 +227,16 @@ export default function MacroDashboard() {
                       <h3 className="text-lg font-semibold" data-testid="metric-name">
                         {metric.name}
                       </h3>
-                      <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded" data-testid="metric-frequency">
-                        {metric.frequency}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {metric.lens && (
+                          <Badge variant="outline" className="text-xs" data-testid="metric-lens">
+                            {metric.lens}
+                          </Badge>
+                        )}
+                        <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded" data-testid="metric-frequency">
+                          {metric.frequency}
+                        </span>
+                      </div>
                     </div>
                     <div className="text-3xl font-mono font-bold mb-2" data-testid="metric-value">
                       {metric.value}
@@ -239,9 +246,46 @@ export default function MacroDashboard() {
                         {metric.change}
                       </div>
                     )}
-                    <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3" data-testid="metric-explanation">
-                      {getMetricExplanation(metric.name)}
-                    </div>
+                    
+                    {/* Bitcoin Lens Section */}
+                    {metric.btcExplanation && (
+                      <Collapsible className="border-t border-border pt-3">
+                        <CollapsibleTrigger className="flex items-center justify-between w-full text-left p-0 hover:bg-transparent" data-testid="btc-explanation-trigger">
+                          <div className="flex items-center gap-2">
+                            <Lightbulb className="w-4 h-4 text-primary" />
+                            <span className="text-sm font-medium text-primary">Why BTC?</span>
+                          </div>
+                          <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform duration-200 data-[state=open]:rotate-180" />
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="space-y-3 pt-3" data-testid="btc-explanation-content">
+                          <div className="text-xs text-muted-foreground leading-relaxed">
+                            <strong>How it affects Bitcoin:</strong> {metric.btcExplanation}
+                          </div>
+                          {metric.btcWhenUp && (
+                            <div className="text-xs text-muted-foreground leading-relaxed">
+                              <strong>↗ When {metric.name} rises:</strong> {metric.btcWhenUp}
+                            </div>
+                          )}
+                          {metric.btcWhenDown && (
+                            <div className="text-xs text-muted-foreground leading-relaxed">
+                              <strong>↘ When {metric.name} falls:</strong> {metric.btcWhenDown}
+                            </div>
+                          )}
+                          {metric.sources && metric.sources.length > 0 && (
+                            <div className="text-xs text-muted-foreground leading-relaxed">
+                              <strong>Note:</strong> {metric.sources.join(", ")}
+                            </div>
+                          )}
+                        </CollapsibleContent>
+                      </Collapsible>
+                    )}
+                    
+                    {/* Fallback to simple explanation if no Bitcoin lens data */}
+                    {!metric.btcExplanation && (
+                      <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3" data-testid="metric-explanation">
+                        Track this metric to understand its relationship with Bitcoin and broader market sentiment.
+                      </div>
+                    )}
                   </div>
                 ));
               })()

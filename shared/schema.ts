@@ -47,6 +47,12 @@ export const macroMetrics = pgTable("macro_metrics", {
   unit: text("unit"),
   frequency: text("frequency"), // 'live', 'daily', 'weekly', 'monthly'
   lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+  // Bitcoin Lens Framework
+  lens: text("lens"), // 'Liquidity', 'Inflation', 'Risk'
+  btcExplanation: text("btc_explanation"), // Why this matters to Bitcoin
+  btcWhenUp: text("btc_when_up"), // What typically happens to BTC when this goes up
+  btcWhenDown: text("btc_when_down"), // What typically happens to BTC when this goes down
+  sources: text("sources").array(), // Educational sources/links
 });
 
 export const bitcoinData = pgTable("bitcoin_data", {
@@ -196,3 +202,6 @@ export type NewsletterArticle = typeof newsletterArticles.$inferSelect;
 export type InsertNewsletterArticle = z.infer<typeof insertNewsletterArticleSchema>;
 export type DeepDiveArticle = typeof deepDiveArticles.$inferSelect;
 export type InsertDeepDiveArticle = z.infer<typeof insertDeepDiveArticleSchema>;
+
+// Bitcoin Lens Framework Types
+export type BitcoinLens = "Liquidity" | "Inflation" | "Risk";
