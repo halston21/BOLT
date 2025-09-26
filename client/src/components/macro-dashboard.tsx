@@ -71,7 +71,6 @@ export default function MacroDashboard() {
             ))
           ) : macroMetrics ? (
             macroMetrics
-              .filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed" && metric.name !== "JPY/USD" && metric.name !== "EUR/USD" && metric.name !== "Fed Funds Futures" && metric.name !== "Fed Funds Rate")
               .sort((a, b) => {
                 const getMetricOrder = (name: string) => {
                   // Indices first
@@ -98,7 +97,7 @@ export default function MacroDashboard() {
                 <div 
                   key={metric.id} 
                   className="bg-background rounded-lg p-6 metric-card group relative"
-                  data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-")}`}
+                  data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
                 >
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold" data-testid="metric-name">
@@ -150,7 +149,6 @@ export default function MacroDashboard() {
             ) : macroMetrics ? (
               (() => {
                 const filteredMetrics = macroMetrics
-                  .filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed" && metric.name !== "JPY/USD" && metric.name !== "EUR/USD" && metric.name !== "Fed Funds Futures" && metric.name !== "Fed Funds Rate")
                   .sort((a, b) => {
                     const getMetricOrder = (name: string) => {
                       // Indices first
@@ -181,7 +179,7 @@ export default function MacroDashboard() {
                   <div 
                     key={metric.id} 
                     className="bg-background rounded-lg p-6 metric-card group relative"
-                    data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-")}`}
+                    data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
                   >
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="text-lg font-semibold" data-testid="metric-name">
@@ -258,49 +256,55 @@ export default function MacroDashboard() {
             </p>
           </div>
           
-          <div className="space-y-4">
-            {[
-              { asset: "S&P 500", correlation: 0.65, label: "Strong Positive" },
-              { asset: "Gold", correlation: -0.23, label: "Weak Negative" },
-              { asset: "DXY", correlation: -0.45, label: "Moderate Negative" },
-              { asset: "10Y Treasury", correlation: -0.38, label: "Moderate Negative" },
-              { asset: "VIX", correlation: -0.52, label: "Moderate Negative" },
-              { asset: "Oil", correlation: 0.31, label: "Weak Positive" },
-              { asset: "NASDAQ", correlation: 0.72, label: "Strong Positive" },
-              { asset: "CPI", correlation: 0.18, label: "Weak Positive" }
-            ].map((item) => (
-              <div 
-                key={item.asset}
-                className="flex items-center justify-between py-3 border-b border-border last:border-b-0"
-                data-testid={`coeff-${item.asset.toLowerCase().replace(/\s+/g, "-")}`}
-              >
-                <div className="flex items-center gap-4">
-                  <span className="text-lg font-semibold text-foreground min-w-[120px]">
-                    {item.asset}
-                  </span>
-                  <span className={`text-xs px-3 py-1 rounded-full border ${
-                    item.correlation > 0.5 ? "bg-green-500/10 text-green-400 border-green-500/20" :
-                    item.correlation > 0 ? "bg-green-500/10 text-green-400 border-green-500/20" :
-                    item.correlation < -0.4 ? "bg-red-500/10 text-red-400 border-red-500/20" :
-                    "bg-red-500/10 text-red-400 border-red-500/20"
-                  }`}>
-                    {item.label}
-                  </span>
+          <div className="space-y-4" data-testid="correlation-coefficients">
+            {(correlations || []).map((correlation) => {
+              const getCorrelationLabel = (value: number) => {
+                if (Math.abs(value) >= 0.7) return value > 0 ? "Strong Positive" : "Strong Negative";
+                if (Math.abs(value) >= 0.4) return value > 0 ? "Moderate Positive" : "Moderate Negative";
+                if (Math.abs(value) >= 0.2) return value > 0 ? "Weak Positive" : "Weak Negative";
+                return "No Correlation";
+              };
+              
+              const item = {
+                asset: correlation.asset2,
+                correlation: correlation.correlation,
+                label: getCorrelationLabel(correlation.correlation)
+              };
+              
+              return (
+                <div 
+                  key={item.asset}
+                  className="flex items-center justify-between py-3 border-b border-border last:border-b-0"
+                  data-testid={`coeff-${item.asset.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
+                >
+                  <div className="flex items-center gap-4">
+                    <span className="text-lg font-semibold text-foreground min-w-[120px]">
+                      {item.asset}
+                    </span>
+                    <span className={`text-xs px-3 py-1 rounded-full border ${
+                      item.correlation > 0.5 ? "bg-green-500/10 text-green-400 border-green-500/20" :
+                      item.correlation > 0 ? "bg-green-500/10 text-green-400 border-green-500/20" :
+                      item.correlation < -0.4 ? "bg-red-500/10 text-red-400 border-red-500/20" :
+                      "bg-red-500/10 text-red-400 border-red-500/20"
+                    }`}>
+                      {item.label}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-lg font-mono font-bold ${
+                      item.correlation >= 0 ? "text-green-400" : "text-red-400"
+                    }`}>
+                      {item.correlation >= 0 ? "+" : ""}{item.correlation.toFixed(2)}
+                    </span>
+                    {item.correlation >= 0 ? (
+                      <TrendingUp className="w-4 h-4 text-green-400" />
+                    ) : (
+                      <TrendingDown className="w-4 h-4 text-red-400" />
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className={`text-lg font-mono font-bold ${
-                    item.correlation >= 0 ? "text-green-400" : "text-red-400"
-                  }`}>
-                    {item.correlation >= 0 ? "+" : ""}{item.correlation.toFixed(2)}
-                  </span>
-                  {item.correlation >= 0 ? (
-                    <TrendingUp className="w-4 h-4 text-green-400" />
-                  ) : (
-                    <TrendingDown className="w-4 h-4 text-red-400" />
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
