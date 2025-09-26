@@ -159,6 +159,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
             sources: ["Historical correlation stronger than S&P 500"]
           },
           { 
+            name: "Dow Jones", 
+            value: "34,576.45", 
+            change: "+0.89%", 
+            changeType: "positive", 
+            unit: "", 
+            frequency: "live",
+            lens: "Risk",
+            btcExplanation: "Traditional blue-chip index reflects institutional confidence in risk assets",
+            btcWhenUp: "BTC benefits from broader risk-on sentiment across traditional markets",
+            btcWhenDown: "BTC often underperforms as conservative money flees to safety",
+            sources: ["Dow strength indicates institutional appetite for risk"]
+          },
+          { 
+            name: "Russell 2000", 
+            value: "1,987.34", 
+            change: "+1.45%", 
+            changeType: "positive", 
+            unit: "", 
+            frequency: "live",
+            lens: "Risk",
+            btcExplanation: "Small-cap performance reflects broader risk appetite that extends to Bitcoin",
+            btcWhenUp: "BTC typically rallies when small-cap speculation increases",
+            btcWhenDown: "BTC faces headwinds when investors retreat from risky assets",
+            sources: ["Small-cap strength indicates speculative demand"]
+          },
+          { 
             name: "VIX", 
             value: "15.67", 
             change: "-1.23%", 
@@ -186,6 +212,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
             btcWhenDown: "BTC often rallies on dollar weakness as global liquidity increases",
             sources: ["Historically negative correlation -0.3 to -0.7"]
           },
+          { 
+            name: "EUR/USD", 
+            value: "1.0845", 
+            change: "-0.23%", 
+            changeType: "negative", 
+            unit: "", 
+            frequency: "live",
+            lens: "Liquidity",
+            btcExplanation: "Euro strength signals dollar weakness, improving global liquidity conditions for Bitcoin",
+            btcWhenUp: "BTC benefits from dollar weakness and increased European crypto adoption",
+            btcWhenDown: "BTC faces pressure from dollar strength and reduced European liquidity",
+            sources: ["EUR strength typically indicates global USD weakness"]
+          },
+          { 
+            name: "GBP/USD", 
+            value: "1.2567", 
+            change: "-0.18%", 
+            changeType: "negative", 
+            unit: "", 
+            frequency: "live",
+            lens: "Liquidity",
+            btcExplanation: "Pound movements reflect UK economic health and global risk sentiment",
+            btcWhenUp: "BTC benefits from GBP strength indicating risk appetite and dollar weakness",
+            btcWhenDown: "BTC may decline on pound weakness reflecting risk-off sentiment",
+            sources: ["GBP sensitive to global risk sentiment and BoE policy"]
+          },
           
           // Commodities
           { 
@@ -202,6 +254,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             sources: ["Correlation varies by regime: +0.5 during inflation scares, near 0 otherwise"]
           },
           { 
+            name: "Silver Price", 
+            value: "$24.78", 
+            change: "+0.89%", 
+            changeType: "positive", 
+            unit: "$", 
+            frequency: "live",
+            lens: "Inflation",
+            btcExplanation: "Industrial metal that tracks inflation fears and precious metal demand",
+            btcWhenUp: "BTC often follows silver rallies driven by inflation hedging demand",
+            btcWhenDown: "BTC may face pressure if silver falls on industrial demand concerns",
+            sources: ["Silver combines industrial demand with store-of-value properties"]
+          },
+          { 
             name: "Oil (WTI)", 
             value: "$78.92", 
             change: "-1.67%", 
@@ -213,6 +278,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             btcWhenUp: "BTC can benefit as an inflation hedge when oil drives broader price increases",
             btcWhenDown: "BTC may fall short-term due to deflationary pressures, but mining costs decrease",
             sources: ["Oil supply shocks historically boost store-of-value assets"]
+          },
+          { 
+            name: "Copper", 
+            value: "$3.82", 
+            change: "+1.34%", 
+            changeType: "positive", 
+            unit: "$", 
+            frequency: "live",
+            lens: "Risk",
+            btcExplanation: "Industrial metal reflecting global economic growth and risk appetite",
+            btcWhenUp: "BTC benefits from copper strength indicating economic optimism and growth",
+            btcWhenDown: "BTC may decline with copper on economic slowdown fears",
+            sources: ["Copper strength indicates global economic health and risk appetite"]
           },
           
           // Interest Rates & Bonds
@@ -230,6 +308,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             sources: ["Fed pivot expectations major driver of BTC cycles"]
           },
           { 
+            name: "2Y Treasury", 
+            value: "4.89%", 
+            change: "-0.05%", 
+            changeType: "positive", 
+            unit: "%", 
+            frequency: "live",
+            lens: "Liquidity",
+            btcExplanation: "Short-term rates signal Fed policy direction and near-term liquidity conditions",
+            btcWhenUp: "BTC faces pressure from higher short-term yields attracting capital",
+            btcWhenDown: "BTC benefits from declining yields indicating easier monetary policy",
+            sources: ["2Y yields closely track Fed expectations"]
+          },
+          { 
             name: "10Y Treasury", 
             value: "4.47%", 
             change: "-0.03%", 
@@ -241,6 +332,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             btcWhenUp: "BTC faces headwinds as fixed income becomes more competitive",
             btcWhenDown: "BTC benefits as lower yields force investors toward risk assets",
             sources: ["Real yields (adjusted for inflation) most important for BTC"]
+          },
+          { 
+            name: "30Y Treasury", 
+            value: "4.65%", 
+            change: "+0.02%", 
+            changeType: "negative", 
+            unit: "%", 
+            frequency: "live",
+            lens: "Liquidity",
+            btcExplanation: "Long-term rates affect Bitcoin's appeal as a long-term store of value",
+            btcWhenUp: "BTC competes with higher long-term yields for retirement and institutional money",
+            btcWhenDown: "BTC becomes more attractive as long-term fixed income yields decline",
+            sources: ["30Y yields reflect long-term inflation and growth expectations"]
           },
           
           // Economic Indicators
@@ -256,6 +360,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             btcWhenUp: "BTC often rallies as investors seek inflation protection beyond traditional assets",
             btcWhenDown: "BTC may underperform if deflation fears outweigh store-of-value appeal",
             sources: ["BTC correlation with CPI varies by market regime and Fed response"]
+          },
+          { 
+            name: "PPI (YoY)", 
+            value: "2.8%", 
+            change: "-0.2%", 
+            changeType: "positive", 
+            unit: "%", 
+            frequency: "monthly",
+            lens: "Inflation",
+            btcExplanation: "Producer prices lead consumer prices, affecting Bitcoin's inflation hedge appeal",
+            btcWhenUp: "BTC benefits as PPI signals future consumer price inflation",
+            btcWhenDown: "BTC may face pressure if PPI suggests disinflationary trends",
+            sources: ["PPI leads CPI by 3-6 months typically"]
           }
         ];
         
