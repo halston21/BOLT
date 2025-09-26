@@ -3,8 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { TrendingUp, TrendingDown, ChevronDown, ChevronUp, Lightbulb } from "lucide-react";
+import { TrendingUp, TrendingDown, ChevronUp, ChevronDown } from "lucide-react";
 import type { MacroMetric, Correlation } from "@shared/schema";
 
 export default function MacroDashboard() {
@@ -125,45 +124,6 @@ export default function MacroDashboard() {
                     </div>
                   )}
                   
-                  {/* Bitcoin Lens Section */}
-                  {metric.btcExplanation && (
-                    <Collapsible className="border-t border-border pt-3">
-                      <CollapsibleTrigger className="flex items-center justify-between w-full text-left p-0 hover:bg-transparent" data-testid="btc-explanation-trigger">
-                        <div className="flex items-center gap-2">
-                          <Lightbulb className="w-4 h-4 text-primary" />
-                          <span className="text-sm font-medium text-primary">Why BTC?</span>
-                        </div>
-                        <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform duration-200 data-[state=open]:rotate-180" />
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="space-y-3 pt-3" data-testid="btc-explanation-content">
-                        <div className="text-xs text-muted-foreground leading-relaxed">
-                          <strong>How it affects Bitcoin:</strong> {metric.btcExplanation}
-                        </div>
-                        {metric.btcWhenUp && (
-                          <div className="text-xs text-muted-foreground leading-relaxed">
-                            <strong>↗ When {metric.name} rises:</strong> {metric.btcWhenUp}
-                          </div>
-                        )}
-                        {metric.btcWhenDown && (
-                          <div className="text-xs text-muted-foreground leading-relaxed">
-                            <strong>↘ When {metric.name} falls:</strong> {metric.btcWhenDown}
-                          </div>
-                        )}
-                        {metric.sources && metric.sources.length > 0 && (
-                          <div className="text-xs text-muted-foreground leading-relaxed">
-                            <strong>Note:</strong> {metric.sources.join(", ")}
-                          </div>
-                        )}
-                      </CollapsibleContent>
-                    </Collapsible>
-                  )}
-                  
-                  {/* Fallback to simple explanation if no Bitcoin lens data */}
-                  {!metric.btcExplanation && (
-                    <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3" data-testid="metric-explanation">
-                      Track this metric to understand its relationship with Bitcoin and broader market sentiment.
-                    </div>
-                  )}
                 </div>
               ))
           ) : (
@@ -247,45 +207,6 @@ export default function MacroDashboard() {
                       </div>
                     )}
                     
-                    {/* Bitcoin Lens Section */}
-                    {metric.btcExplanation && (
-                      <Collapsible className="border-t border-border pt-3">
-                        <CollapsibleTrigger className="flex items-center justify-between w-full text-left p-0 hover:bg-transparent" data-testid="btc-explanation-trigger">
-                          <div className="flex items-center gap-2">
-                            <Lightbulb className="w-4 h-4 text-primary" />
-                            <span className="text-sm font-medium text-primary">Why BTC?</span>
-                          </div>
-                          <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform duration-200 data-[state=open]:rotate-180" />
-                        </CollapsibleTrigger>
-                        <CollapsibleContent className="space-y-3 pt-3" data-testid="btc-explanation-content">
-                          <div className="text-xs text-muted-foreground leading-relaxed">
-                            <strong>How it affects Bitcoin:</strong> {metric.btcExplanation}
-                          </div>
-                          {metric.btcWhenUp && (
-                            <div className="text-xs text-muted-foreground leading-relaxed">
-                              <strong>↗ When {metric.name} rises:</strong> {metric.btcWhenUp}
-                            </div>
-                          )}
-                          {metric.btcWhenDown && (
-                            <div className="text-xs text-muted-foreground leading-relaxed">
-                              <strong>↘ When {metric.name} falls:</strong> {metric.btcWhenDown}
-                            </div>
-                          )}
-                          {metric.sources && metric.sources.length > 0 && (
-                            <div className="text-xs text-muted-foreground leading-relaxed">
-                              <strong>Note:</strong> {metric.sources.join(", ")}
-                            </div>
-                          )}
-                        </CollapsibleContent>
-                      </Collapsible>
-                    )}
-                    
-                    {/* Fallback to simple explanation if no Bitcoin lens data */}
-                    {!metric.btcExplanation && (
-                      <div className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-3" data-testid="metric-explanation">
-                        Track this metric to understand its relationship with Bitcoin and broader market sentiment.
-                      </div>
-                    )}
                   </div>
                 ));
               })()
