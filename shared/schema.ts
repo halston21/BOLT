@@ -113,6 +113,45 @@ export const deepDiveArticles = pgTable("deep_dive_articles", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const stablecoinSupply = pgTable("stablecoin_supply", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  symbol: text("symbol").notNull(), // 'USDT', 'USDC', 'BUSD'
+  supply: real("supply").notNull(), // Total circulating supply
+  change24h: real("change_24h"), // 24h change in supply
+  changePercent24h: real("change_percent_24h"), // % change
+  price: real("price"), // Current price
+  marketCap: real("market_cap"), // Market cap
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+}, (table) => ({
+  uniqueSymbol: unique().on(table.symbol),
+}));
+
+export const etfFlows = pgTable("etf_flows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  ticker: text("ticker").notNull(), // 'IBIT', 'FBTC', 'GBTC', etc.
+  name: text("name").notNull(), // Full name
+  aum: real("aum").notNull(), // Assets under management (USD)
+  btcHoldings: real("btc_holdings").notNull(), // BTC held
+  dailyFlow: real("daily_flow"), // Daily inflow/outflow (USD)
+  weeklyFlow: real("weekly_flow"), // Weekly flow
+  volume: real("volume"), // Trading volume
+  managementFee: real("management_fee"), // Fee percentage
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+}, (table) => ({
+  uniqueTicker: unique().on(table.ticker),
+}));
+
+export const fundingRates = pgTable("funding_rates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  exchange: text("exchange").notNull(), // 'Binance', 'Bybit', 'OKX'
+  symbol: text("symbol").notNull(), // 'BTCUSDT'
+  fundingRate: real("funding_rate").notNull(), // Current funding rate
+  fundingTime: timestamp("funding_time").notNull(), // Next funding time
+  lastUpdated: timestamp("last_updated").defaultNow().notNull(),
+}, (table) => ({
+  uniqueExchangeSymbol: unique().on(table.exchange, table.symbol),
+}));
+
 // Insert schemas
 export const insertNewsletterSchema = createInsertSchema(newsletters).omit({
   id: true,
@@ -171,6 +210,21 @@ export const insertDeepDiveArticleSchema = createInsertSchema(deepDiveArticles).
   ]),
 });
 
+export const insertStablecoinSupplySchema = createInsertSchema(stablecoinSupply).omit({
+  id: true,
+  lastUpdated: true,
+});
+
+export const insertEtfFlowSchema = createInsertSchema(etfFlows).omit({
+  id: true,
+  lastUpdated: true,
+});
+
+export const insertFundingRateSchema = createInsertSchema(fundingRates).omit({
+  id: true,
+  lastUpdated: true,
+});
+
 // Auth schemas
 export const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -202,6 +256,12 @@ export type NewsletterArticle = typeof newsletterArticles.$inferSelect;
 export type InsertNewsletterArticle = z.infer<typeof insertNewsletterArticleSchema>;
 export type DeepDiveArticle = typeof deepDiveArticles.$inferSelect;
 export type InsertDeepDiveArticle = z.infer<typeof insertDeepDiveArticleSchema>;
+export type StablecoinSupply = typeof stablecoinSupply.$inferSelect;
+export type InsertStablecoinSupply = z.infer<typeof insertStablecoinSupplySchema>;
+export type EtfFlow = typeof etfFlows.$inferSelect;
+export type InsertEtfFlow = z.infer<typeof insertEtfFlowSchema>;
+export type FundingRate = typeof fundingRates.$inferSelect;
+export type InsertFundingRate = z.infer<typeof insertFundingRateSchema>;
 
 // Bitcoin Lens Framework Types
 export type BitcoinLens = "Liquidity" | "Inflation" | "Risk";
