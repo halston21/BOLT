@@ -1,6 +1,7 @@
 import Header from "@/components/header";
 import HeroSection from "@/components/hero-section";
 import MacroDashboard from "@/components/macro-dashboard";
+import LiquidityDashboard from "@/components/liquidity-dashboard";
 import HistoricalTrends from "@/components/historical-trends";
 import NewsletterHighlights from "@/components/newsletter-highlights";
 import DeepDiveSection from "@/components/deep-dive-section";
@@ -14,6 +15,7 @@ export default function Home() {
       <Header />
       <HeroSection />
       <MacroDashboard />
+      <LiquidityDashboard />
       <HistoricalTrends />
       <NewsletterHighlights />
       <DeepDiveSection />
