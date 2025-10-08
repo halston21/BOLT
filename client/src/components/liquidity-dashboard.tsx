@@ -152,7 +152,7 @@ export default function LiquidityDashboard() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="etf-grid">
-              {etfFlows?.slice(0, 6).map((etf) => (
+              {etfFlows?.filter(etf => etf.ticker !== 'ARKB').slice(0, 6).map((etf) => (
                 <div
                   key={etf.id}
                   className="bg-card p-6 rounded-lg border border-border hover:border-muted transition-colors"
