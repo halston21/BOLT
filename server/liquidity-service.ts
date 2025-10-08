@@ -109,7 +109,7 @@ export async function fetchEtfFlows(): Promise<InsertEtfFlow[]> {
       
       if (data.data && Array.isArray(data.data)) {
         const etfs: InsertEtfFlow[] = [];
-        const majorTickers = ["IBIT", "FBTC", "GBTC", "ARKB", "BITB"];
+        const majorTickers = ["IBIT", "FBTC", "GBTC", "BITB"];
         
         for (const etf of data.data) {
           if (majorTickers.includes(etf.ticker)) {
@@ -166,16 +166,6 @@ export async function fetchEtfFlows(): Promise<InsertEtfFlow[]> {
       weeklyFlow: -3200,
       volume: 320000000,
       managementFee: 1.50,
-    },
-    {
-      ticker: "ARKB",
-      name: "ARK 21Shares Bitcoin ETF",
-      aum: 4500000000,
-      btcHoldings: 52000,
-      dailyFlow: 300,
-      weeklyFlow: 2100,
-      volume: 85000000,
-      managementFee: 0.21,
     },
   ];
 }
