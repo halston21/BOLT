@@ -6,6 +6,7 @@ import { storage } from "./storage";
 import { insertNewsletterSchema, insertBookSchema, insertVideoSchema, insertNewsletterArticleSchema, insertDeepDiveArticleSchema, loginSchema } from "@shared/schema";
 import { z } from "zod";
 import bcrypt from "bcrypt";
+import { fetchStablecoinData, fetchEtfFlows, fetchFundingRates } from "./liquidity-service";
 
 // Extend Express Request type for sessions
 declare module "express-session" {
@@ -1806,6 +1807,92 @@ As the banking system adapts to digital-age realities, institutions that underst
     } catch (error) {
       console.error("Error deleting newsletter article:", error);
       res.status(500).json({ message: "Failed to delete article" });
+    }
+  });
+
+  // Liquidity tracking endpoints
+  
+  // Stablecoin supply endpoint
+  app.get("/api/liquidity/stablecoins", async (req, res) => {
+    try {
+      // Try to fetch fresh data from API
+      const freshData = await fetchStablecoinData();
+      
+      if (freshData.length > 0) {
+        // Update database with fresh data
+        for (const supply of freshData) {
+          await storage.updateStablecoinSupply(supply);
+        }
+      }
+      
+      // Return latest data from database
+      const data = await storage.getAllStablecoinSupply();
+      res.json(data);
+    } catch (error) {
+      console.error("Error fetching stablecoin supply:", error);
+      // Try to return cached data from database
+      try {
+        const data = await storage.getAllStablecoinSupply();
+        res.json(data);
+      } catch (dbError) {
+        res.status(500).json({ message: "Failed to fetch stablecoin data" });
+      }
+    }
+  });
+
+  // ETF flows endpoint
+  app.get("/api/liquidity/etf-flows", async (req, res) => {
+    try {
+      // Try to fetch fresh data from API
+      const freshData = await fetchEtfFlows();
+      
+      if (freshData.length > 0) {
+        // Update database with fresh data
+        for (const flow of freshData) {
+          await storage.updateEtfFlow(flow);
+        }
+      }
+      
+      // Return latest data from database
+      const data = await storage.getAllEtfFlows();
+      res.json(data);
+    } catch (error) {
+      console.error("Error fetching ETF flows:", error);
+      // Try to return cached data from database
+      try {
+        const data = await storage.getAllEtfFlows();
+        res.json(data);
+      } catch (dbError) {
+        res.status(500).json({ message: "Failed to fetch ETF flow data" });
+      }
+    }
+  });
+
+  // Funding rates endpoint
+  app.get("/api/liquidity/funding-rates", async (req, res) => {
+    try {
+      // Try to fetch fresh data from API
+      const freshData = await fetchFundingRates();
+      
+      if (freshData.length > 0) {
+        // Update database with fresh data
+        for (const rate of freshData) {
+          await storage.updateFundingRate(rate);
+        }
+      }
+      
+      // Return latest data from database
+      const data = await storage.getAllFundingRates();
+      res.json(data);
+    } catch (error) {
+      console.error("Error fetching funding rates:", error);
+      // Try to return cached data from database
+      try {
+        const data = await storage.getAllFundingRates();
+        res.json(data);
+      } catch (dbError) {
+        res.status(500).json({ message: "Failed to fetch funding rate data" });
+      }
     }
   });
 
