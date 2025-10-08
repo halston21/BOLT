@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { TrendingUp, TrendingDown, DollarSign, Building2, Zap } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { StablecoinSupply, EtfFlow, FundingRate } from "@shared/schema";
+import type { StablecoinSupply, EtfFlow } from "@shared/schema";
 
 export default function LiquidityDashboard() {
   const { data: stablecoins, isLoading: stablecoinsLoading } = useQuery<StablecoinSupply[]>({
@@ -12,11 +12,6 @@ export default function LiquidityDashboard() {
   const { data: etfFlows, isLoading: etfLoading } = useQuery<EtfFlow[]>({
     queryKey: ["/api/liquidity/etf-flows"],
     refetchInterval: 300000, // Refetch every 5 minutes
-  });
-
-  const { data: fundingRates, isLoading: fundingLoading } = useQuery<FundingRate[]>({
-    queryKey: ["/api/liquidity/funding-rates"],
-    refetchInterval: 60000, // Refetch every minute
   });
 
   const formatNumber = (num: number | undefined | null, decimals = 2) => {
@@ -30,11 +25,6 @@ export default function LiquidityDashboard() {
   const formatBTC = (num: number | undefined | null) => {
     if (!num) return "0 BTC";
     return `${num.toLocaleString()} BTC`;
-  };
-
-  const formatFundingRate = (rate: number | undefined | null) => {
-    if (!rate) return "0%";
-    return `${(rate * 100).toFixed(4)}%`;
   };
 
   return (
@@ -200,67 +190,6 @@ export default function LiquidityDashboard() {
           )}
         </div>
 
-        {/* Funding Rates */}
-        <div>
-          <div className="flex items-center gap-3 mb-8">
-            <Zap className="w-6 h-6 text-primary" />
-            <h3 className="text-2xl font-bold" data-testid="funding-section-title">
-              Derivatives Funding Rates
-            </h3>
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-orange-500/10 text-orange-400 border border-orange-500/20">
-              Market Positioning
-            </span>
-          </div>
-          <p className="text-muted-foreground mb-6">
-            Funding rates show the cost to hold leveraged positions. High positive rates mean traders are paying to be long (bullish), while negative rates mean paying to be short (bearish).
-          </p>
-
-          {fundingLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[1, 2].map((i) => (
-                <div key={i} className="bg-card p-6 rounded-lg border border-border">
-                  <Skeleton className="h-24 w-full" />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6" data-testid="funding-grid">
-              {fundingRates?.map((rate) => (
-                <div
-                  key={rate.id}
-                  className="bg-card p-6 rounded-lg border border-border hover:border-muted transition-colors"
-                  data-testid={`funding-${rate.exchange.toLowerCase()}`}
-                >
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <h4 className="text-lg font-bold text-foreground">{rate.exchange}</h4>
-                      <p className="text-sm text-muted-foreground">{rate.symbol}</p>
-                    </div>
-                    <div className={`text-right ${
-                      (rate.fundingRate || 0) >= 0.0001 ? "text-green-400" : 
-                      (rate.fundingRate || 0) <= -0.0001 ? "text-red-400" : 
-                      "text-muted-foreground"
-                    }`}>
-                      <p className="text-2xl font-bold">{formatFundingRate(rate.fundingRate)}</p>
-                      <p className="text-xs">8h Rate</p>
-                    </div>
-                  </div>
-                  
-                  <div className="pt-3 border-t border-border">
-                    <p className="text-xs text-muted-foreground">
-                      {(rate.fundingRate || 0) >= 0.0001
-                        ? "📈 Positive rate: Longs paying shorts. Market is bullish but potentially overleveraged."
-                        : (rate.fundingRate || 0) <= -0.0001
-                        ? "📉 Negative rate: Shorts paying longs. Market is bearish with high short interest."
-                        : "➡️ Neutral rate: Balanced positioning between longs and shorts."}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
         {/* Bitcoin Lens Explanation */}
         <div className="mt-12 p-6 bg-card border border-border rounded-lg">
           <h4 className="text-lg font-bold mb-4 flex items-center gap-2">
@@ -273,9 +202,6 @@ export default function LiquidityDashboard() {
             </p>
             <p>
               <strong className="text-foreground">ETF Flows:</strong> Direct indicator of institutional demand. Sustained inflows show "smart money" accumulating Bitcoin for long-term holds.
-            </p>
-            <p>
-              <strong className="text-foreground">Funding Rates:</strong> Reveals trader sentiment and leverage. High positive rates warn of overleveraged longs (potential for sharp correction), while negative rates show excessive bearishness (potential for short squeeze).
             </p>
           </div>
         </div>
