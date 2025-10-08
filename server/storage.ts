@@ -9,6 +9,9 @@ import {
   newsletterArticles,
   deepDiveArticles,
   users,
+  stablecoinSupply,
+  etfFlows,
+  fundingRates,
   type Newsletter, 
   type InsertNewsletter,
   type Book,
@@ -28,7 +31,13 @@ import {
   type DeepDiveArticle,
   type InsertDeepDiveArticle,
   type User,
-  type InsertUser
+  type InsertUser,
+  type StablecoinSupply,
+  type InsertStablecoinSupply,
+  type EtfFlow,
+  type InsertEtfFlow,
+  type FundingRate,
+  type InsertFundingRate
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, sql, and, gte, lte } from "drizzle-orm";
@@ -87,6 +96,14 @@ export interface IStorage {
   getAllNewsletterArticlesAdmin(): Promise<NewsletterArticle[]>;
   updateNewsletterArticle(id: string, article: Partial<InsertNewsletterArticle>): Promise<NewsletterArticle>;
   deleteNewsletterArticle(id: string): Promise<void>;
+  
+  // Liquidity tracking methods
+  getAllStablecoinSupply(): Promise<StablecoinSupply[]>;
+  updateStablecoinSupply(supply: InsertStablecoinSupply): Promise<StablecoinSupply>;
+  getAllEtfFlows(): Promise<EtfFlow[]>;
+  updateEtfFlow(flow: InsertEtfFlow): Promise<EtfFlow>;
+  getAllFundingRates(): Promise<FundingRate[]>;
+  updateFundingRate(rate: InsertFundingRate): Promise<FundingRate>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -366,6 +383,84 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(newsletterArticles)
       .where(eq(newsletterArticles.id, id));
+  }
+
+  // Liquidity tracking methods
+  async getAllStablecoinSupply(): Promise<StablecoinSupply[]> {
+    return await db
+      .select()
+      .from(stablecoinSupply)
+      .orderBy(desc(stablecoinSupply.lastUpdated));
+  }
+
+  async updateStablecoinSupply(supply: InsertStablecoinSupply): Promise<StablecoinSupply> {
+    const [result] = await db
+      .insert(stablecoinSupply)
+      .values(supply)
+      .onConflictDoUpdate({
+        target: stablecoinSupply.symbol,
+        set: {
+          supply: supply.supply,
+          change24h: supply.change24h,
+          changePercent24h: supply.changePercent24h,
+          price: supply.price,
+          marketCap: supply.marketCap,
+          lastUpdated: sql`NOW()`,
+        },
+      })
+      .returning();
+    return result;
+  }
+
+  async getAllEtfFlows(): Promise<EtfFlow[]> {
+    return await db
+      .select()
+      .from(etfFlows)
+      .orderBy(desc(etfFlows.lastUpdated));
+  }
+
+  async updateEtfFlow(flow: InsertEtfFlow): Promise<EtfFlow> {
+    const [result] = await db
+      .insert(etfFlows)
+      .values(flow)
+      .onConflictDoUpdate({
+        target: etfFlows.ticker,
+        set: {
+          name: flow.name,
+          aum: flow.aum,
+          btcHoldings: flow.btcHoldings,
+          dailyFlow: flow.dailyFlow,
+          weeklyFlow: flow.weeklyFlow,
+          volume: flow.volume,
+          managementFee: flow.managementFee,
+          lastUpdated: sql`NOW()`,
+        },
+      })
+      .returning();
+    return result;
+  }
+
+  async getAllFundingRates(): Promise<FundingRate[]> {
+    return await db
+      .select()
+      .from(fundingRates)
+      .orderBy(desc(fundingRates.lastUpdated));
+  }
+
+  async updateFundingRate(rate: InsertFundingRate): Promise<FundingRate> {
+    const [result] = await db
+      .insert(fundingRates)
+      .values(rate)
+      .onConflictDoUpdate({
+        target: [fundingRates.exchange, fundingRates.symbol],
+        set: {
+          fundingRate: rate.fundingRate,
+          fundingTime: rate.fundingTime,
+          lastUpdated: sql`NOW()`,
+        },
+      })
+      .returning();
+    return result;
   }
 }
 
