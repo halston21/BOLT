@@ -47,7 +47,6 @@ export default function MacroDashboard() {
     "2Y Treasury",
     "10Y Treasury", 
     "30Y Treasury",
-    "Corporate Bond Spreads",
     "Fiscal Deficit % GDP"
   ];
 
