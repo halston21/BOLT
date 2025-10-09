@@ -41,6 +41,21 @@ export default function MacroDashboard() {
     };
   }) || [];
 
+  // Define debt/credit metrics
+  const debtMetrics = [
+    "US Debt-to-GDP",
+    "2Y Treasury",
+    "10Y Treasury", 
+    "30Y Treasury",
+    "Corporate Bond Spreads",
+    "Fiscal Deficit % GDP"
+  ];
+
+  // Filter debt/credit metrics from all macro metrics
+  const debtCreditMetrics = macroMetrics?.filter(metric => 
+    debtMetrics.includes(metric.name)
+  ) || [];
+
   const getChangeColorClass = (changeType: string | null) => {
     switch (changeType) {
       case "positive":
@@ -163,6 +178,56 @@ export default function MacroDashboard() {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Debt/Credit Section */}
+        <div className="mb-16">
+          <div className="mb-8">
+            <h3 className="text-2xl font-bold mb-4" data-testid="debt-section-title">
+              Debt & Credit
+            </h3>
+            <p className="text-muted-foreground leading-relaxed">
+              The fiat system's compounding debt spiral. Rising debt-to-GDP ratios and persistent deficits require constant money printing, 
+              validating Bitcoin's fixed supply proposition as an alternative to debt-based monetary systems.
+            </p>
+          </div>
+
+          {metricsLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="bg-card p-6 rounded-lg border border-border">
+                  <Skeleton className="h-24 w-full" />
+                </div>
+              ))}
+            </div>
+          ) : debtCreditMetrics.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="debt-grid">
+              {debtCreditMetrics.map((metric) => (
+                <div
+                  key={metric.id}
+                  className="bg-card p-6 rounded-lg border border-border hover:border-muted transition-colors"
+                  data-testid={`debt-metric-${metric.name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
+                >
+                  <div className="mb-4">
+                    <h4 className="text-lg font-semibold mb-2">{metric.name}</h4>
+                    <p className="text-xs text-muted-foreground">{metric.btcExplanation}</p>
+                  </div>
+                  <div className="text-2xl font-mono font-bold mb-2" data-testid="metric-value">
+                    {metric.value}
+                  </div>
+                  {metric.change && (
+                    <div className={`text-sm ${getChangeColorClass(metric.changeType)}`} data-testid="metric-change">
+                      {metric.change}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center text-muted-foreground">
+              No debt metrics available
+            </div>
+          )}
         </div>
 
         {/* Correlation Coefficients Section */}
