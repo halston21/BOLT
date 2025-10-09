@@ -20,6 +20,27 @@ export default function MacroDashboard() {
     refetchInterval: 300000, // Refetch every 5 minutes
   });
 
+  // Define the 6 specific metrics we want to display with their descriptions
+  const targetMetrics = [
+    { name: "S&P 500", description: "Traditional risk asset benchmark." },
+    { name: "Nasdaq", description: "Tech risk proxy (Bitcoin often correlated short term)." },
+    { name: "Gold Price", description: "Store-of-value benchmark." },
+    { name: "DXY Index", description: "Bitcoin's inverse correlation anchor." },
+    { name: "Oil (WTI)", description: "Energy inflation proxy." },
+    { name: "Global M2", description: "Total fiat liquidity environment." },
+  ];
+
+  // Filter and map metrics to match our target list
+  const filteredMetrics = macroMetrics?.filter(metric => 
+    targetMetrics.some(target => target.name === metric.name)
+  ).map(metric => {
+    const targetInfo = targetMetrics.find(t => t.name === metric.name);
+    return {
+      ...metric,
+      description: targetInfo?.description || metric.btcExplanation
+    };
+  }) || [];
+
   const getChangeColorClass = (changeType: string | null) => {
     switch (changeType) {
       case "positive":
@@ -57,9 +78,9 @@ export default function MacroDashboard() {
 
         {/* Macro Metrics Grid */}
         {/* Desktop: Show all metrics */}
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-12" data-testid="metrics-grid-desktop">
+        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12" data-testid="metrics-grid-desktop">
           {metricsLoading ? (
-            Array.from({ length: 8 }).map((_, index) => (
+            Array.from({ length: 6 }).map((_, index) => (
               <div key={index} className="bg-background rounded-lg p-6 border border-border">
                 <div className="flex items-center justify-between mb-4">
                   <Skeleton className="h-5 w-24" />
@@ -69,62 +90,29 @@ export default function MacroDashboard() {
                 <Skeleton className="h-4 w-20" />
               </div>
             ))
-          ) : macroMetrics ? (
-            macroMetrics
-              .sort((a, b) => {
-                const getMetricOrder = (name: string) => {
-                  // Indices first
-                  if (name.includes("S&P") || name.includes("SPX") || name.includes("Nasdaq") || name.includes("NASDAQ") || name.includes("VIX") || name.includes("Dow") || name.includes("Russell")) return 1;
-                  // Oil and metals second
-                  if (name.includes("Oil") || name.includes("Gold") || name.includes("Silver") || name.includes("WTI") || name.includes("Brent")) return 2;
-                  // Treasuries third
-                  if (name.includes("Treasury") || name.includes("Yield") || name.includes("10Y") || name.includes("2Y") || name.includes("Spread")) return 3;
-                  // Everything else last
-                  return 4;
-                };
-                
-                const orderA = getMetricOrder(a.name);
-                const orderB = getMetricOrder(b.name);
-                
-                if (orderA !== orderB) {
-                  return orderA - orderB;
-                }
-                
-                // Within same category, sort alphabetically
-                return a.name.localeCompare(b.name);
-              })
-              .map((metric) => (
-                <div 
-                  key={metric.id} 
-                  className="bg-background rounded-lg p-6 metric-card group relative"
-                  data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold" data-testid="metric-name">
-                      {metric.name}
-                    </h3>
-                    <div className="flex items-center gap-2">
-                      {metric.lens && (
-                        <Badge variant="outline" className="text-xs" data-testid="metric-lens">
-                          {metric.lens}
-                        </Badge>
-                      )}
-                      <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded" data-testid="metric-frequency">
-                        {metric.frequency}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="text-3xl font-mono font-bold mb-2" data-testid="metric-value">
-                    {metric.value}
-                  </div>
-                  {metric.change && (
-                    <div className={`text-sm mb-3 ${getChangeColorClass(metric.changeType)}`} data-testid="metric-change">
-                      {metric.change}
-                    </div>
-                  )}
-                  
+          ) : filteredMetrics.length > 0 ? (
+            filteredMetrics.map((metric) => (
+              <div 
+                key={metric.id} 
+                className="bg-background rounded-lg p-6 metric-card group relative"
+                data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
+              >
+                <div className="mb-4">
+                  <h3 className="text-lg font-semibold mb-2" data-testid="metric-name">
+                    {metric.name}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">{metric.description}</p>
                 </div>
-              ))
+                <div className="text-3xl font-mono font-bold mb-2" data-testid="metric-value">
+                  {metric.value}
+                </div>
+                {metric.change && (
+                  <div className={`text-sm ${getChangeColorClass(metric.changeType)}`} data-testid="metric-change">
+                    {metric.change}
+                  </div>
+                )}
+              </div>
+            ))
           ) : (
             <div className="col-span-full text-center text-destructive" data-testid="metrics-error">
               Unable to load macro metrics
@@ -132,7 +120,7 @@ export default function MacroDashboard() {
           )}
         </div>
 
-        {/* Mobile: Show limited metrics with See More button */}
+        {/* Mobile: Show all 6 metrics */}
         <div className="md:hidden">
           <div className="grid grid-cols-1 gap-6 mb-6" data-testid="metrics-grid">
             {metricsLoading ? (
@@ -146,68 +134,29 @@ export default function MacroDashboard() {
                   <Skeleton className="h-4 w-20" />
                 </div>
               ))
-            ) : macroMetrics ? (
-              (() => {
-                const filteredMetrics = macroMetrics
-                  .sort((a, b) => {
-                    const getMetricOrder = (name: string) => {
-                      // Indices first
-                      if (name.includes("S&P") || name.includes("SPX") || name.includes("Nasdaq") || name.includes("NASDAQ") || name.includes("VIX") || name.includes("Dow") || name.includes("Russell")) return 1;
-                      // Oil and metals second
-                      if (name.includes("Oil") || name.includes("Gold") || name.includes("Silver") || name.includes("WTI") || name.includes("Brent")) return 2;
-                      // Treasuries third
-                      if (name.includes("Treasury") || name.includes("Yield") || name.includes("10Y") || name.includes("2Y") || name.includes("Spread")) return 3;
-                      // Everything else last
-                      return 4;
-                    };
-                    
-                    const orderA = getMetricOrder(a.name);
-                    const orderB = getMetricOrder(b.name);
-                    
-                    if (orderA !== orderB) {
-                      return orderA - orderB;
-                    }
-                    
-                    // Within same category, sort alphabetically
-                    return a.name.localeCompare(b.name);
-                  });
-
-                // On mobile, limit to 6 metrics unless expanded
-                const metricsToShow = showAllMetrics ? filteredMetrics : filteredMetrics.slice(0, 6);
-                
-                return metricsToShow.map((metric) => (
-                  <div 
-                    key={metric.id} 
-                    className="bg-background rounded-lg p-6 metric-card group relative"
-                    data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
-                  >
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold" data-testid="metric-name">
-                        {metric.name}
-                      </h3>
-                      <div className="flex items-center gap-2">
-                        {metric.lens && (
-                          <Badge variant="outline" className="text-xs" data-testid="metric-lens">
-                            {metric.lens}
-                          </Badge>
-                        )}
-                        <span className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded" data-testid="metric-frequency">
-                          {metric.frequency}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-3xl font-mono font-bold mb-2" data-testid="metric-value">
-                      {metric.value}
-                    </div>
-                    {metric.change && (
-                      <div className={`text-sm mb-3 ${getChangeColorClass(metric.changeType)}`} data-testid="metric-change">
-                        {metric.change}
-                      </div>
-                    )}
-                    
+            ) : filteredMetrics.length > 0 ? (
+              filteredMetrics.map((metric) => (
+                <div 
+                  key={metric.id} 
+                  className="bg-background rounded-lg p-6 metric-card group relative"
+                  data-testid={`metric-card-${metric.name.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
+                >
+                  <div className="mb-4">
+                    <h3 className="text-lg font-semibold mb-2" data-testid="metric-name">
+                      {metric.name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">{metric.description}</p>
                   </div>
-                ));
-              })()
+                  <div className="text-3xl font-mono font-bold mb-2" data-testid="metric-value">
+                    {metric.value}
+                  </div>
+                  {metric.change && (
+                    <div className={`text-sm ${getChangeColorClass(metric.changeType)}`} data-testid="metric-change">
+                      {metric.change}
+                    </div>
+                  )}
+                </div>
+              ))
             ) : (
               <div className="text-center text-destructive" data-testid="metrics-error">
                 Unable to load macro metrics
@@ -215,34 +164,6 @@ export default function MacroDashboard() {
             )}
           </div>
         </div>
-
-        {/* Mobile "See More" Button */}
-        {macroMetrics && !metricsLoading && (
-          (() => {
-            const filteredMetrics = macroMetrics.filter((metric) => metric.name !== "GBP/USD" && metric.name !== "Copper" && metric.name !== "BTC Fear & Greed" && metric.name !== "JPY/USD" && metric.name !== "EUR/USD" && metric.name !== "Fed Funds Futures" && metric.name !== "Fed Funds Rate");
-            
-            return filteredMetrics.length > 6 && (
-              <div className="text-center mb-12 md:hidden" data-testid="mobile-see-more-container">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAllMetrics(!showAllMetrics)}
-                  className="bg-background hover:bg-accent transition-colors"
-                  data-testid="mobile-see-more-button"
-                >
-                  {showAllMetrics ? (
-                    <>
-                      See Less <ChevronUp className="w-4 h-4 ml-2" />
-                    </>
-                  ) : (
-                    <>
-                      See More ({filteredMetrics.length - 6} more) <ChevronDown className="w-4 h-4 ml-2" />
-                    </>
-                  )}
-                </Button>
-              </div>
-            );
-          })()
-        )}
 
         {/* Correlation Coefficients Section */}
         <div className="bg-background rounded-lg p-8 border border-border mb-12" data-testid="correlation-coefficients">

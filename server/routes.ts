@@ -374,6 +374,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             btcWhenUp: "BTC benefits as PPI signals future consumer price inflation",
             btcWhenDown: "BTC may face pressure if PPI suggests disinflationary trends",
             sources: ["PPI leads CPI by 3-6 months typically"]
+          },
+          { 
+            name: "Global M2", 
+            value: "$102.7T", 
+            change: "+4.2%", 
+            changeType: "positive", 
+            unit: "$", 
+            frequency: "monthly",
+            lens: "Liquidity",
+            btcExplanation: "Total global fiat money supply - the ultimate liquidity measure for Bitcoin",
+            btcWhenUp: "BTC typically rallies as expanding money supply validates scarcity narrative",
+            btcWhenDown: "BTC faces pressure when monetary contraction reduces global liquidity",
+            sources: ["M2 expansion historically correlates with Bitcoin bull markets"]
           }
         ];
         
