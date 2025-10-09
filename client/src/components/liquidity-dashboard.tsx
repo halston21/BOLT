@@ -34,9 +34,6 @@ export default function LiquidityDashboard() {
           <h2 className="text-3xl md:text-5xl font-bold mb-6" data-testid="liquidity-title">
             Liquidity & Flows
           </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto" data-testid="liquidity-subtitle">
-            Track crypto liquidity, institutional flows, and market positioning in real-time
-          </p>
         </div>
 
         {/* Stablecoin Supply */}
