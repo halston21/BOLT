@@ -27,7 +27,7 @@ export default function MacroDashboard() {
     { name: "Gold Price", description: "Store-of-value benchmark." },
     { name: "DXY Index", description: "Bitcoin's inverse correlation anchor." },
     { name: "Oil (WTI)", description: "Energy inflation proxy." },
-    { name: "Global M2", description: "Total fiat liquidity environment." },
+    { name: "Silver", description: "Industrial precious metal with monetary properties." },
   ];
 
   // Filter and map metrics to match our target list
