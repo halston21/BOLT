@@ -30,7 +30,7 @@ export default function MacroDashboard() {
     { name: "DXY Index", description: "Bitcoin's inverse correlation anchor." },
   ];
 
-  // Filter and map metrics to match our target list
+  // Filter and map metrics to match our target list, then sort by targetMetrics order
   const filteredMetrics = macroMetrics?.filter(metric => 
     targetMetrics.some(target => target.name === metric.name)
   ).map(metric => {
@@ -39,6 +39,10 @@ export default function MacroDashboard() {
       ...metric,
       description: targetInfo?.description || metric.btcExplanation
     };
+  }).sort((a, b) => {
+    const indexA = targetMetrics.findIndex(t => t.name === a.name);
+    const indexB = targetMetrics.findIndex(t => t.name === b.name);
+    return indexA - indexB;
   }) || [];
 
   // Define debt/credit metrics
