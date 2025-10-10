@@ -25,9 +25,9 @@ export default function MacroDashboard() {
     { name: "S&P 500", description: "Traditional risk asset benchmark." },
     { name: "Nasdaq", description: "Tech risk proxy (Bitcoin often correlated short term)." },
     { name: "Gold Price", description: "Store-of-value benchmark." },
-    { name: "DXY Index", description: "Bitcoin's inverse correlation anchor." },
-    { name: "Oil (WTI)", description: "Energy inflation proxy." },
     { name: "Silver", description: "Industrial precious metal with monetary properties." },
+    { name: "Oil (WTI)", description: "Energy inflation proxy." },
+    { name: "DXY Index", description: "Bitcoin's inverse correlation anchor." },
   ];
 
   // Filter and map metrics to match our target list
