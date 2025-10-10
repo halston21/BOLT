@@ -1,23 +1,11 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, ChevronUp, ChevronDown } from "lucide-react";
-import type { MacroMetric, Correlation } from "@shared/schema";
+import type { MacroMetric } from "@shared/schema";
 
 export default function MacroDashboard() {
-  const [selectedCorrelation, setSelectedCorrelation] = useState<string>("Gold");
-  const [showAllMetrics, setShowAllMetrics] = useState<boolean>(false);
-  
   const { data: macroMetrics, isLoading: metricsLoading } = useQuery<MacroMetric[]>({
     queryKey: ["/api/macro-metrics"],
     refetchInterval: 60000, // Refetch every minute
-  });
-
-  const { data: correlations, isLoading: correlationsLoading } = useQuery<Correlation[]>({
-    queryKey: ["/api/correlations"],
-    refetchInterval: 300000, // Refetch every 5 minutes
   });
 
   // Define the 6 specific metrics we want to display with their descriptions
@@ -231,70 +219,6 @@ export default function MacroDashboard() {
               No debt metrics available
             </div>
           )}
-        </div>
-
-        {/* Correlation Coefficients Section */}
-        <div className="bg-background rounded-lg p-8 border border-border mb-12" data-testid="correlation-coefficients">
-          <div className="mb-8">
-            <h3 className="text-2xl font-bold mb-4" data-testid="coefficients-title">
-              Bitcoin Correlations
-            </h3>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              These correlations show how Bitcoin moves relative to traditional assets. Positive values mean they tend to move together, 
-              negative values mean they move in opposite directions. Understanding these relationships helps predict Bitcoin's behavior during economic shifts.
-            </p>
-          </div>
-          
-          <div className="space-y-4" data-testid="correlation-coefficients">
-            {(correlations || []).map((correlation) => {
-              const getCorrelationLabel = (value: number) => {
-                if (Math.abs(value) >= 0.7) return value > 0 ? "Strong Positive" : "Strong Negative";
-                if (Math.abs(value) >= 0.4) return value > 0 ? "Moderate Positive" : "Moderate Negative";
-                if (Math.abs(value) >= 0.2) return value > 0 ? "Weak Positive" : "Weak Negative";
-                return "No Correlation";
-              };
-              
-              const item = {
-                asset: correlation.asset2,
-                correlation: correlation.correlation,
-                label: getCorrelationLabel(correlation.correlation)
-              };
-              
-              return (
-                <div 
-                  key={item.asset}
-                  className="flex items-center justify-between py-3 border-b border-border last:border-b-0"
-                  data-testid={`coeff-${item.asset.toLowerCase().replace(/\s+/g, "-").replace(/[^\w-]/g, "")}`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="text-lg font-semibold text-foreground min-w-[120px]">
-                      {item.asset}
-                    </span>
-                    <span className={`text-xs px-3 py-1 rounded-full border ${
-                      item.correlation > 0.5 ? "bg-green-500/10 text-green-400 border-green-500/20" :
-                      item.correlation > 0 ? "bg-green-500/10 text-green-400 border-green-500/20" :
-                      item.correlation < -0.4 ? "bg-red-500/10 text-red-400 border-red-500/20" :
-                      "bg-red-500/10 text-red-400 border-red-500/20"
-                    }`}>
-                      {item.label}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`text-lg font-mono font-bold ${
-                      item.correlation >= 0 ? "text-green-400" : "text-red-400"
-                    }`}>
-                      {item.correlation >= 0 ? "+" : ""}{item.correlation.toFixed(2)}
-                    </span>
-                    {item.correlation >= 0 ? (
-                      <TrendingUp className="w-4 h-4 text-green-400" />
-                    ) : (
-                      <TrendingDown className="w-4 h-4 text-red-400" />
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
       </div>
