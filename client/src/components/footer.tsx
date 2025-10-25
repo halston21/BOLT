@@ -64,11 +64,6 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="https://t.me/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-telegram">
-                  Telegram
-                </a>
-              </li>
-              <li>
                 <a href="https://instagram.com/bolteconomic" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors" data-testid="footer-link-instagram">
                   Instagram
                 </a>
