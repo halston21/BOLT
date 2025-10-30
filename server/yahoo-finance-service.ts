@@ -209,6 +209,100 @@ export async function fetchMacroMetrics(): Promise<MacroMetricData[]> {
       sources: ["Historically negative correlation -0.3 to -0.7"]
     });
     
+    // Fetch treasury yields for debt/credit section
+    const treasurySymbols = Object.values(TREASURY_SYMBOLS);
+    const treasuryPromises = treasurySymbols.map(symbol => fetchQuoteData(symbol));
+    const treasuryQuotes = await Promise.all(treasuryPromises);
+    
+    const treasuryMap = new Map<string, any>();
+    treasuryQuotes.forEach((quote, index) => {
+      if (quote) {
+        treasuryMap.set(treasurySymbols[index], quote);
+      }
+    });
+    
+    // 2Y Treasury (using 13 Week Treasury Bill as proxy)
+    const t2yQuote = treasuryMap.get(TREASURY_SYMBOLS.TREASURY_2Y);
+    const t2yChange = formatChange(t2yQuote?.regularMarketChangePercent);
+    metrics.push({
+      name: "2Y Treasury",
+      value: `${formatValue(t2yQuote?.regularMarketPrice, 2)}%`,
+      change: t2yChange.change,
+      changeType: t2yChange.changeType,
+      unit: "%",
+      frequency: "live",
+      lens: "Debt",
+      btcExplanation: "Short-term rates signal Fed policy tightness - high rates drain liquidity from risk assets",
+      btcWhenUp: "BTC faces headwinds as higher rates make cash more attractive than speculation",
+      btcWhenDown: "BTC often rallies as falling rates signal easier money and Fed accommodation",
+      sources: ["Fed policy indicator"]
+    });
+    
+    // 10Y Treasury
+    const t10yQuote = treasuryMap.get(TREASURY_SYMBOLS.TREASURY_10Y);
+    const t10yChange = formatChange(t10yQuote?.regularMarketChangePercent);
+    metrics.push({
+      name: "10Y Treasury",
+      value: `${formatValue(t10yQuote?.regularMarketPrice, 2)}%`,
+      change: t10yChange.change,
+      changeType: t10yChange.changeType,
+      unit: "%",
+      frequency: "live",
+      lens: "Debt",
+      btcExplanation: "Long-term rates reflect inflation expectations and economic growth outlook",
+      btcWhenUp: "BTC can rally on inflation fears, but high real rates create competition for capital",
+      btcWhenDown: "BTC often benefits from falling long-term rates signaling economic weakness",
+      sources: ["Inflation expectations benchmark"]
+    });
+    
+    // 30Y Treasury
+    const t30yQuote = treasuryMap.get(TREASURY_SYMBOLS.TREASURY_30Y);
+    const t30yChange = formatChange(t30yQuote?.regularMarketChangePercent);
+    metrics.push({
+      name: "30Y Treasury",
+      value: `${formatValue(t30yQuote?.regularMarketPrice, 2)}%`,
+      change: t30yChange.change,
+      changeType: t30yChange.changeType,
+      unit: "%",
+      frequency: "live",
+      lens: "Debt",
+      btcExplanation: "Ultra-long rates show the market's view of debt sustainability and inflation over decades",
+      btcWhenUp: "BTC benefits as high long-term rates signal debt concerns and potential debasement",
+      btcWhenDown: "BTC may face pressure if falling rates suggest deflation rather than currency strength",
+      sources: ["Long-term debt sustainability indicator"]
+    });
+    
+    // US Debt-to-GDP (using static/recent data - this would need to be updated periodically)
+    // Note: This data is typically updated quarterly by the Treasury/Fed
+    metrics.push({
+      name: "US Debt-to-GDP",
+      value: "123.4%",
+      change: "+2.1%",
+      changeType: "negative", // Rising debt is negative from Bitcoin lens
+      unit: "%",
+      frequency: "quarterly",
+      lens: "Debt",
+      btcExplanation: "Rising debt-to-GDP shows unsustainable fiscal path requiring money printing to service debt",
+      btcWhenUp: "BTC benefits as investors seek alternatives to debt-backed fiat currency",
+      btcWhenDown: "BTC may face short-term pressure but long-term thesis strengthens",
+      sources: ["US Treasury, Federal Reserve"]
+    });
+    
+    // Fiscal Deficit % GDP (using static/recent data - updated periodically)
+    metrics.push({
+      name: "Fiscal Deficit % GDP",
+      value: "6.3%",
+      change: "-0.4%",
+      changeType: "positive", // Shrinking deficit is temporarily positive
+      unit: "%",
+      frequency: "quarterly",
+      lens: "Debt",
+      btcExplanation: "Persistent deficits require continuous money printing, validating Bitcoin's fixed supply",
+      btcWhenUp: "BTC rallies as deficit spending drives inflation and currency debasement fears",
+      btcWhenDown: "BTC may pause but deficit reduction is rarely sustained long-term",
+      sources: ["Congressional Budget Office, US Treasury"]
+    });
+    
     return metrics;
   } catch (error) {
     console.error('Error fetching Yahoo Finance data:', error);
