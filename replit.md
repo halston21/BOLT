@@ -68,6 +68,12 @@ Preferred communication style: Simple, everyday language.
   - No API key required (free public endpoint)
   - Fetches live prices and 24h percentage changes
   - Implements fallback to database if API fails
+- **FRED API (Federal Reserve Economic Data)**: Live US debt and fiscal metrics
+  - **Debt-to-GDP**: Series GFDEGDQ188S (quarterly updates)
+  - **Fiscal Deficit % GDP**: Series FYFSGDA188S (annual updates)
+  - Free API with required API key (FRED_API_KEY environment variable)
+  - Calculates percentage changes from previous observations
+  - Inverted change indicators (rising debt = negative, falling deficit = positive)
 
 ### Development and Build Tools
 - **Replit Integration**: Custom Vite plugins for Replit environment (@replit/vite-plugin-runtime-error-modal, @replit/vite-plugin-cartographer)

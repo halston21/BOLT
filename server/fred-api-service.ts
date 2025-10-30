@@ -26,8 +26,13 @@ interface FredMetric {
  */
 async function fetchFredSeries(seriesId: string): Promise<FredMetric | null> {
   try {
-    // FRED API key from environment (optional - will use fallback if not set)
+    // FRED API key from environment
     const apiKey = process.env.FRED_API_KEY;
+    
+    if (!apiKey) {
+      console.error('FRED_API_KEY not set in environment');
+      return null;
+    }
     
     // FRED API endpoint - requires API key
     const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${seriesId}&api_key=${apiKey}&file_type=json&sort_order=desc&limit=10`;
