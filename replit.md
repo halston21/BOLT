@@ -54,6 +54,15 @@ Preferred communication style: Simple, everyday language.
   - Price calculation: Median of Coinbase + Kraken for most accurate spot price
   - Parallel fetches for minimal latency (<500ms response time)
   - Database fallback if all APIs fail
+- **Multi-Source Bitcoin Block Height**: Maximum accuracy with monotonic validation
+  - **Blockchain.info API**: Current block height (no API key required)
+  - **Blockstream.info API**: Current block height (no API key required)
+  - **Mempool.space API**: Current block height (no API key required)
+  - Block height calculation: Highest value from all sources (most current)
+  - Monotonic validation: Never accepts decreasing heights
+  - Safeguards: Rejects heights < 800,000 or > 1,000 blocks ahead of last known
+  - Fallback to last known height on errors or regressions
+  - Parallel fetches for minimal latency (<600ms response time)
 - **Yahoo Finance API**: Live market data for 6 macro metrics (S&P 500, Nasdaq, Gold, Silver, Oil WTI, DXY Index)
   - Direct API integration via query1.finance.yahoo.com
   - No API key required (free public endpoint)
