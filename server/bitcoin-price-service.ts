@@ -184,29 +184,143 @@ export async function fetchMultiSourceBitcoinPrice(): Promise<BitcoinPriceData> 
   }
 }
 
+// Multi-source block height fetching for maximum accuracy
+// Fetches from blockchain.info, blockstream.info, and mempool.space
+
+interface BlockHeightSource {
+  name: string;
+  height: number | null;
+}
+
 // Fetch block height from blockchain.info
-export async function fetchBlockHeight(): Promise<number | null> {
+async function fetchBlockchainInfoHeight(): Promise<BlockHeightSource> {
   try {
     const response = await fetch('https://blockchain.info/q/getblockcount', {
       signal: AbortSignal.timeout(3000)
     });
     
     if (!response.ok) {
-      console.warn('Failed to fetch block height:', response.status, response.statusText);
-      return null;
+      throw new Error(`Blockchain.info error: ${response.status}`);
     }
     
     const blockText = await response.text();
     const blockHeight = parseInt(blockText);
     
     if (isNaN(blockHeight)) {
-      console.warn('Block height response is not a valid number:', blockText);
+      throw new Error('Invalid block height format');
+    }
+    
+    return { name: 'Blockchain.info', height: blockHeight };
+  } catch (error) {
+    console.error('Blockchain.info block height error:', error);
+    return { name: 'Blockchain.info', height: null };
+  }
+}
+
+// Fetch block height from blockstream.info
+async function fetchBlockstreamHeight(): Promise<BlockHeightSource> {
+  try {
+    const response = await fetch('https://blockstream.info/api/blocks/tip/height', {
+      signal: AbortSignal.timeout(3000)
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Blockstream error: ${response.status}`);
+    }
+    
+    const blockText = await response.text();
+    const blockHeight = parseInt(blockText);
+    
+    if (isNaN(blockHeight)) {
+      throw new Error('Invalid block height format');
+    }
+    
+    return { name: 'Blockstream', height: blockHeight };
+  } catch (error) {
+    console.error('Blockstream block height error:', error);
+    return { name: 'Blockstream', height: null };
+  }
+}
+
+// Fetch block height from mempool.space
+async function fetchMempoolSpaceHeight(): Promise<BlockHeightSource> {
+  try {
+    const response = await fetch('https://mempool.space/api/blocks/tip/height', {
+      signal: AbortSignal.timeout(3000)
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Mempool.space error: ${response.status}`);
+    }
+    
+    const blockText = await response.text();
+    const blockHeight = parseInt(blockText);
+    
+    if (isNaN(blockHeight)) {
+      throw new Error('Invalid block height format');
+    }
+    
+    return { name: 'Mempool.space', height: blockHeight };
+  } catch (error) {
+    console.error('Mempool.space block height error:', error);
+    return { name: 'Mempool.space', height: null };
+  }
+}
+
+// Fetch block height from multiple sources and return the highest (most current)
+// Includes monotonic validation to ensure block heights never decrease
+export async function fetchBlockHeight(lastKnownHeight?: number | null): Promise<number | null> {
+  try {
+    // Fetch from all sources in parallel
+    const [blockchainInfo, blockstream, mempoolSpace] = await Promise.all([
+      fetchBlockchainInfoHeight(),
+      fetchBlockstreamHeight(),
+      fetchMempoolSpaceHeight()
+    ]);
+    
+    // Collect valid block heights
+    const sources: BlockHeightSource[] = [blockchainInfo, blockstream, mempoolSpace];
+    const validHeights = sources
+      .filter(s => s.height !== null && s.height > 800000) // Sanity check: Bitcoin is well past block 800k
+      .map(s => ({ name: s.name, height: s.height as number }));
+    
+    if (validHeights.length === 0) {
+      console.warn('No valid block heights from any source');
+      // If we have a last known height, keep using it
+      if (lastKnownHeight && lastKnownHeight > 800000) {
+        console.warn(`Using last known block height: ${lastKnownHeight}`);
+        return lastKnownHeight;
+      }
       return null;
     }
     
-    return blockHeight;
+    // Use the highest block height (most current)
+    const maxHeight = Math.max(...validHeights.map(h => h.height));
+    
+    // Monotonic validation: block heights should never decrease
+    if (lastKnownHeight && maxHeight < lastKnownHeight) {
+      console.warn(`Block height regression detected: ${maxHeight} < ${lastKnownHeight}. Keeping last known height.`);
+      return lastKnownHeight;
+    }
+    
+    // Additional sanity check: reject heights that are suspiciously high
+    // Bitcoin blocks are mined ~every 10 minutes, so max ~144 blocks per day
+    if (lastKnownHeight && maxHeight > lastKnownHeight + 1000) {
+      console.warn(`Block height suspiciously high: ${maxHeight} vs last known ${lastKnownHeight}. Rejecting.`);
+      return lastKnownHeight;
+    }
+    
+    const sourceWithMax = validHeights.find(h => h.height === maxHeight);
+    console.log(`Block height sources: ${validHeights.map(h => `${h.name}:${h.height}`).join(', ')} | Using: ${maxHeight} from ${sourceWithMax?.name}`);
+    
+    return maxHeight;
   } catch (error) {
-    console.error('Error fetching block height:', error);
+    console.error('Multi-source block height fetch failed:', error);
+    // If we have a last known height, keep using it during errors
+    if (lastKnownHeight && lastKnownHeight > 800000) {
+      console.warn(`Using last known block height due to error: ${lastKnownHeight}`);
+      return lastKnownHeight;
+    }
     return null;
   }
 }

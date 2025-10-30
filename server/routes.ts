@@ -72,10 +72,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Fetches from Coinbase and Kraken in parallel, uses median for accuracy
   app.get("/api/bitcoin", async (req, res) => {
     try {
-      // Fetch price from Coinbase + Kraken (median), block height from blockchain.info
+      // Get last known block height for monotonic validation
+      const lastData = await storage.getLatestBitcoinData();
+      const lastKnownHeight = lastData?.blockHeight || null;
+      
+      // Fetch price from Coinbase + Kraken (median), block height from multiple sources
       const [priceData, blockHeight] = await Promise.all([
         fetchMultiSourceBitcoinPrice(),
-        fetchBlockHeight()
+        fetchBlockHeight(lastKnownHeight)
       ]);
       
       const bitcoinData = {
