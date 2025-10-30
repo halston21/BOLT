@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Tag, ArrowRight } from "lucide-react";
+import { Tag, ArrowRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -49,7 +49,7 @@ export default function DeepDiveSection() {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-5xl font-bold mb-6" data-testid="deep-dive-title">
-            Deep Dive Analysis
+            Storm Watch
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto" data-testid="deep-dive-subtitle">
             Comprehensive macro and geopolitical intelligence beyond the headlines. 
@@ -92,7 +92,7 @@ export default function DeepDiveSection() {
                   data-testid={`deep-dive-article-${article.id}`}
                 >
                   <div className="space-y-4">
-                    {/* Category and Read Time */}
+                    {/* Category */}
                     <div className="flex items-center justify-between">
                       <span 
                         className={`px-3 py-1 rounded-full text-xs font-medium border ${getCategoryColor(article.category)}`}
@@ -100,10 +100,6 @@ export default function DeepDiveSection() {
                       >
                         {article.category}
                       </span>
-                      <div className="flex items-center text-muted-foreground text-sm">
-                        <Clock className="w-4 h-4 mr-1" />
-                        <span data-testid={`article-read-time-${article.id}`}>{article.readTime}</span>
-                      </div>
                     </div>
 
                     {/* Title */}

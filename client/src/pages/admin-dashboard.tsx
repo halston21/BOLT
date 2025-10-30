@@ -158,7 +158,7 @@ export default function AdminDashboard() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Content Management</h1>
           <p className="text-muted-foreground">
-            Manage your Deep Dive articles and Storm Watch newsletter content
+            Manage your Storm Watch articles and newsletter content
           </p>
         </div>
 
@@ -166,18 +166,18 @@ export default function AdminDashboard() {
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="deep-dive" className="flex items-center space-x-2">
               <FileText className="w-4 h-4" />
-              <span>Deep Dive</span>
+              <span>Storm Watch</span>
             </TabsTrigger>
             <TabsTrigger value="storm-watch" className="flex items-center space-x-2">
               <Newspaper className="w-4 h-4" />
-              <span>Storm Watch</span>
+              <span>Newsletter</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="deep-dive" className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-semibold">Deep Dive Articles</h2>
+                <h2 className="text-xl font-semibold">Storm Watch Articles</h2>
                 <p className="text-sm text-muted-foreground">Comprehensive Bitcoin and macro analysis</p>
               </div>
               <Button 
@@ -185,7 +185,7 @@ export default function AdminDashboard() {
                 data-testid="button-new-deep-dive"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                New Deep Dive
+                New Article
               </Button>
             </div>
 
@@ -397,9 +397,9 @@ export default function AdminDashboard() {
       }}>
         <AlertDialogContent data-testid="delete-dialog">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {deleteArticleType === "deep-dive" ? "Deep Dive" : "Newsletter"} Article</AlertDialogTitle>
+            <AlertDialogTitle>Delete {deleteArticleType === "deep-dive" ? "Storm Watch" : "Newsletter"} Article</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete this {deleteArticleType === "deep-dive" ? "deep dive" : "newsletter"} article? This action cannot be undone.
+              Are you sure you want to delete this {deleteArticleType === "deep-dive" ? "Storm Watch" : "newsletter"} article? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
