@@ -48,7 +48,11 @@ Preferred communication style: Simple, everyday language.
 
 ### Third-Party APIs
 - **CoinGecko API**: Real-time Bitcoin price data, market cap, volume, and 24h change
-- **External Data Sources**: Macro economic indicators (implementation allows for multiple data providers)
+- **Yahoo Finance API**: Live market data for 6 macro metrics (S&P 500, Nasdaq, Gold, Silver, Oil WTI, DXY Index)
+  - Direct API integration via query1.finance.yahoo.com
+  - No API key required (free public endpoint)
+  - Fetches live prices and 24h percentage changes
+  - Implements fallback to database if API fails
 
 ### Development and Build Tools
 - **Replit Integration**: Custom Vite plugins for Replit environment (@replit/vite-plugin-runtime-error-modal, @replit/vite-plugin-cartographer)

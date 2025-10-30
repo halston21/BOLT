@@ -7,6 +7,7 @@ import { insertNewsletterSchema, insertBookSchema, insertVideoSchema, insertNews
 import { z } from "zod";
 import bcrypt from "bcrypt";
 import { fetchStablecoinData, fetchEtfFlows, fetchFundingRates } from "./liquidity-service";
+import { fetchMacroMetrics } from "./yahoo-finance-service";
 
 // Extend Express Request type for sessions
 declare module "express-session" {
@@ -127,11 +128,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Macro metrics endpoint
   app.get("/api/macro-metrics", async (req, res) => {
     try {
-      const metrics = await storage.getAllMacroMetrics();
+      // Fetch live data from Yahoo Finance
+      const liveMetrics = await fetchMacroMetrics();
       
-      // If no metrics exist, populate with initial data
-      if (metrics.length === 0) {
-        const defaultMetrics = [
+      // Update database with live data
+      for (const metric of liveMetrics) {
+        await storage.updateMacroMetric(metric);
+      }
+      
+      // Return the live metrics
+      res.json(liveMetrics);
+    } catch (error) {
+      console.error("Error fetching macro metrics:", error);
+      
+      // Fallback to database if Yahoo Finance fails
+      try {
+        const metrics = await storage.getAllMacroMetrics();
+        if (metrics.length > 0) {
+          res.json(metrics);
+        } else {
+          // Last resort: return placeholder data
+          const defaultMetrics = [
           // Traditional Market Indices
           { 
             name: "S&P 500", 
@@ -396,12 +413,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const updatedMetrics = await storage.getAllMacroMetrics();
         res.json(updatedMetrics);
-      } else {
-        res.json(metrics);
+        }
+      } catch (fallbackError) {
+        console.error("Fallback also failed:", fallbackError);
+        res.status(500).json({ message: "Failed to fetch macro metrics" });
       }
-    } catch (error) {
-      console.error("Error fetching macro metrics:", error);
-      res.status(500).json({ message: "Failed to fetch macro metrics" });
     }
   });
 
