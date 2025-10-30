@@ -8,6 +8,7 @@ import { z } from "zod";
 import bcrypt from "bcrypt";
 import { fetchStablecoinData, fetchEtfFlows, fetchFundingRates } from "./liquidity-service";
 import { fetchMacroMetrics } from "./yahoo-finance-service";
+import { fetchMultiSourceBitcoinPrice, fetchBlockHeight } from "./bitcoin-price-service";
 
 // Extend Express Request type for sessions
 declare module "express-session" {
@@ -67,61 +68,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   }));
   
-  // Bitcoin data endpoint
+  // Bitcoin data endpoint - Multi-source for maximum accuracy
+  // Fetches from Coinbase and Kraken in parallel, uses median for accuracy
   app.get("/api/bitcoin", async (req, res) => {
     try {
-      const data = await storage.getLatestBitcoinData();
-      if (!data) {
-        // Fetch from CoinGecko API and blockchain.info for block height
-        const [priceResponse, blockResponse] = await Promise.all([
-          fetch(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true`),
-          fetch(`https://blockchain.info/q/getblockcount`)
-        ]);
-        
-        if (!priceResponse.ok) {
-          throw new Error("Failed to fetch Bitcoin price data");
-        }
-        
-        if (!blockResponse.ok) {
-          console.warn("Failed to fetch Bitcoin block height from blockchain.info:", blockResponse.status, blockResponse.statusText);
-        }
-        
-        const apiData = await priceResponse.json();
-        const bitcoin = apiData.bitcoin;
-        
-        let blockHeight = null;
-        if (blockResponse.ok) {
-          try {
-            const blockText = await blockResponse.text();
-            console.log("Block height response text:", blockText);
-            blockHeight = parseInt(blockText);
-            if (isNaN(blockHeight)) {
-              console.warn("Block height response is not a valid number:", blockText);
-              blockHeight = null;
-            }
-          } catch (error) {
-            console.error("Error parsing block height:", error);
-            blockHeight = null;
-          }
-        }
-        
-        const bitcoinData = {
-          price: bitcoin.usd,
-          change24h: bitcoin.usd_24h_change || 0,
-          changePercent24h: bitcoin.usd_24h_change || 0,
-          marketCap: bitcoin.usd_market_cap || null,
-          volume24h: bitcoin.usd_24h_vol || null,
-          blockHeight: blockHeight || null,
-        };
-        
-        const savedData = await storage.updateBitcoinData(bitcoinData);
-        res.json(savedData);
-      } else {
-        res.json(data);
-      }
+      // Fetch price from Coinbase + Kraken (median), block height from blockchain.info
+      const [priceData, blockHeight] = await Promise.all([
+        fetchMultiSourceBitcoinPrice(),
+        fetchBlockHeight()
+      ]);
+      
+      const bitcoinData = {
+        price: priceData.price,
+        change24h: priceData.change24h,
+        changePercent24h: priceData.changePercent24h,
+        marketCap: priceData.marketCap,
+        volume24h: priceData.volume24h,
+        blockHeight: blockHeight,
+      };
+      
+      // Save to database for fallback
+      const savedData = await storage.updateBitcoinData(bitcoinData);
+      res.json(savedData);
     } catch (error) {
-      console.error("Error fetching Bitcoin data:", error);
-      res.status(500).json({ message: "Failed to fetch Bitcoin data" });
+      console.error("Error fetching multi-source Bitcoin data:", error);
+      
+      // Fallback to database if all APIs fail
+      try {
+        const data = await storage.getLatestBitcoinData();
+        if (data) {
+          res.json(data);
+        } else {
+          res.status(500).json({ message: "Failed to fetch Bitcoin data from all sources" });
+        }
+      } catch (dbError) {
+        console.error("Database fallback also failed:", dbError);
+        res.status(500).json({ message: "Failed to fetch Bitcoin data" });
+      }
     }
   });
 

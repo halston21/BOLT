@@ -47,7 +47,13 @@ Preferred communication style: Simple, everyday language.
 ## External Dependencies
 
 ### Third-Party APIs
-- **CoinGecko API**: Real-time Bitcoin price data, market cap, volume, and 24h change
+- **Multi-Source Bitcoin Price**: Maximum accuracy using median of multiple exchange APIs
+  - **Coinbase API**: Spot price data (no API key required)
+  - **Kraken API**: Spot price data and 24h opening price fallback (no API key required)
+  - **CoinGecko API**: Market cap, volume, and 24h change data (no API key required)
+  - Price calculation: Median of Coinbase + Kraken for most accurate spot price
+  - Parallel fetches for minimal latency (<500ms response time)
+  - Database fallback if all APIs fail
 - **Yahoo Finance API**: Live market data for 6 macro metrics (S&P 500, Nasdaq, Gold, Silver, Oil WTI, DXY Index)
   - Direct API integration via query1.finance.yahoo.com
   - No API key required (free public endpoint)
