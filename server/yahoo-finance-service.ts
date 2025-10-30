@@ -1,4 +1,5 @@
 import yahooFinance from 'yahoo-finance2';
+import { fetchDebtToGDP, fetchFiscalDeficit } from './fred-api-service';
 
 // Alternative: fetch data directly if yahoo-finance2 doesn't work
 async function fetchQuoteData(symbol: string): Promise<any> {
@@ -272,36 +273,50 @@ export async function fetchMacroMetrics(): Promise<MacroMetricData[]> {
       sources: ["Long-term debt sustainability indicator"]
     });
     
-    // US Debt-to-GDP (using static/recent data - this would need to be updated periodically)
-    // Note: This data is typically updated quarterly by the Treasury/Fed
-    metrics.push({
-      name: "US Debt-to-GDP",
-      value: "123.4%",
-      change: "+2.1%",
-      changeType: "negative", // Rising debt is negative from Bitcoin lens
-      unit: "%",
-      frequency: "quarterly",
-      lens: "Debt",
-      btcExplanation: "Rising debt-to-GDP shows unsustainable fiscal path requiring money printing to service debt",
-      btcWhenUp: "BTC benefits as investors seek alternatives to debt-backed fiat currency",
-      btcWhenDown: "BTC may face short-term pressure but long-term thesis strengthens",
-      sources: ["US Treasury, Federal Reserve"]
-    });
+    // Fetch FRED data for Debt-to-GDP and Fiscal Deficit
+    const [debtToGDP, fiscalDeficit] = await Promise.all([
+      fetchDebtToGDP(),
+      fetchFiscalDeficit()
+    ]);
     
-    // Fiscal Deficit % GDP (using static/recent data - updated periodically)
-    metrics.push({
-      name: "Fiscal Deficit % GDP",
-      value: "6.3%",
-      change: "-0.4%",
-      changeType: "positive", // Shrinking deficit is temporarily positive
-      unit: "%",
-      frequency: "quarterly",
-      lens: "Debt",
-      btcExplanation: "Persistent deficits require continuous money printing, validating Bitcoin's fixed supply",
-      btcWhenUp: "BTC rallies as deficit spending drives inflation and currency debasement fears",
-      btcWhenDown: "BTC may pause but deficit reduction is rarely sustained long-term",
-      sources: ["Congressional Budget Office, US Treasury"]
-    });
+    // US Debt-to-GDP (quarterly data from FRED)
+    if (debtToGDP) {
+      const debtChange = formatChange(debtToGDP.changePercent);
+      metrics.push({
+        name: "US Debt-to-GDP",
+        value: `${formatValue(debtToGDP.value, 1)}%`,
+        change: debtChange.change,
+        changeType: debtChange.changeType === 'positive' ? 'negative' : debtChange.changeType === 'negative' ? 'positive' : 'neutral', // Inverse: rising debt is negative
+        unit: "%",
+        frequency: "quarterly",
+        lens: "Debt",
+        btcExplanation: "Rising debt-to-GDP shows unsustainable fiscal path requiring money printing to service debt",
+        btcWhenUp: "BTC benefits as investors seek alternatives to debt-backed fiat currency",
+        btcWhenDown: "BTC may face short-term pressure but long-term thesis strengthens",
+        sources: [`FRED GFDEGDQ188S, updated ${debtToGDP.date}`]
+      });
+    }
+    
+    // Fiscal Deficit % GDP (annual data from FRED)
+    // Note: FRED reports surplus/deficit where negative = deficit
+    if (fiscalDeficit) {
+      const deficitChange = formatChange(fiscalDeficit.changePercent);
+      // The value from FRED is negative when there's a deficit
+      const deficitValue = Math.abs(fiscalDeficit.value);
+      metrics.push({
+        name: "Fiscal Deficit % GDP",
+        value: `${formatValue(deficitValue, 1)}%`,
+        change: deficitChange.change,
+        changeType: deficitChange.changeType === 'positive' ? 'negative' : deficitChange.changeType === 'negative' ? 'positive' : 'neutral', // Inverse: growing deficit is negative
+        unit: "%",
+        frequency: "annual",
+        lens: "Debt",
+        btcExplanation: "Persistent deficits require continuous money printing, validating Bitcoin's fixed supply",
+        btcWhenUp: "BTC rallies as deficit spending drives inflation and currency debasement fears",
+        btcWhenDown: "BTC may pause but deficit reduction is rarely sustained long-term",
+        sources: [`FRED FYFSGDA188S, updated ${fiscalDeficit.date}`]
+      });
+    }
     
     return metrics;
   } catch (error) {
