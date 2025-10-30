@@ -3,7 +3,6 @@ import HeroSection from "@/components/hero-section";
 import MacroDashboard from "@/components/macro-dashboard";
 import LiquidityDashboard from "@/components/liquidity-dashboard";
 import HistoricalTrends from "@/components/historical-trends";
-import NewsletterHighlights from "@/components/newsletter-highlights";
 import DeepDiveSection from "@/components/deep-dive-section";
 import GeopoliticalInsights from "@/components/geopolitical-insights";
 import NewsletterSignup from "@/components/newsletter-signup";
@@ -17,7 +16,6 @@ export default function Home() {
       <MacroDashboard />
       <LiquidityDashboard />
       <HistoricalTrends />
-      <NewsletterHighlights />
       <DeepDiveSection />
       <GeopoliticalInsights />
       <NewsletterSignup />
